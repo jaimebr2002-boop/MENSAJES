@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impulsa Studio — Master Clipboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root{--accent:#AAFF00;--bg:#0a0a0a;--s1:#111;--s2:#161616;--s3:#1c1c1c;--b1:#1f1f1f;--b2:#2a2a2a;--text:#f0f0f0;--muted:#777;--muted2:#444;--blue:#4d9fff;--teal:#00cc99;--amber:#ffaa00;--red:#ff5555;--font:'Syne',sans-serif;--mono:'DM Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.6}
+
+/* TOPBAR */
+.topbar{background:var(--bg);border-bottom:1px solid var(--b1);padding:1rem 1.5rem;position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.logo{font-size:15px;font-weight:800;letter-spacing:-.02em}.logo span{color:var(--accent)}
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.search{background:var(--s1);border:1px solid var(--b2);border-radius:8px;padding:6px 12px;font-family:var(--font);font-size:12px;color:var(--text);outline:none;width:180px}
+.search:focus{border-color:rgba(170,255,0,.4)}.search::placeholder{color:var(--muted2)}
+.top-meta{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.06em}
+
+/* LAYOUT */
+.layout{display:flex;max-width:1440px;margin:0 auto}
+
+/* SIDEBAR */
+.sidebar{width:240px;flex-shrink:0;border-right:1px solid var(--b1);padding:1.5rem 0;position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto}
+.sidebar::-webkit-scrollbar{width:2px}.sidebar::-webkit-scrollbar-thumb{background:var(--b2);border-radius:99px}
+.nav-label{font-family:var(--mono);font-size:9px;color:var(--muted2);letter-spacing:.1em;padding:0 1.25rem;margin-bottom:.5rem}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 1.25rem;cursor:pointer;color:var(--muted);font-size:12px;font-weight:500;border-left:2px solid transparent;transition:all .12s}
+.nav-item:hover{color:var(--text);background:var(--s1)}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(170,255,0,.04)}
+.nav-dot{width:5px;height:5px;border-radius:50%;background:var(--muted2);flex-shrink:0;transition:background .12s}
+.nav-item.active .nav-dot{background:var(--accent)}
+
+/* MAIN */
+.main{flex:1;padding:2rem;min-width:0;overflow:hidden}
+
+/* HERO */
+.hero{padding:2rem 0 2rem;border-bottom:1px solid var(--b1);margin-bottom:2.5rem}
+.hero-tag{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.1em;margin-bottom:.75rem}
+.hero h1{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-bottom:.75rem}
+.hero h1 em{color:var(--accent);font-style:normal}
+.hero p{font-size:13px;color:var(--muted);max-width:520px;line-height:1.7;margin-bottom:1.25rem}
+.hero-stats{display:flex;gap:1.5rem;flex-wrap:wrap}
+.hs-n{font-size:24px;font-weight:800;color:var(--accent);font-family:var(--mono);line-height:1}
+.hs-l{font-size:10px;color:var(--muted);margin-top:3px}
+
+/* OFERTA BANNER */
+.oferta-banner{background:linear-gradient(135deg,rgba(170,255,0,.06),rgba(170,255,0,.02));border:1px solid rgba(170,255,0,.2);border-radius:12px;padding:1.25rem;margin-bottom:2.5rem}
+.ob-tag{font-family:var(--mono);font-size:9px;color:var(--accent);letter-spacing:.1em;margin-bottom:.5rem}
+.ob-title{font-size:16px;font-weight:700;margin-bottom:.5rem}
+.ob-body{font-size:12px;color:var(--muted);line-height:1.7}
+.ob-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:.75rem}
+.pill{font-family:var(--mono);font-size:10px;padding:3px 10px;border-radius:99px}
+.pill-g{background:rgba(170,255,0,.1);color:var(--accent);border:1px solid rgba(170,255,0,.2)}
+.pill-a{background:rgba(255,170,0,.1);color:var(--amber);border:1px solid rgba(255,170,0,.2)}
+.pill-b{background:rgba(77,159,255,.1);color:var(--blue);border:1px solid rgba(77,159,255,.2)}
+
+/* NICHO SECTION */
+.nicho-section{margin-bottom:4rem;scroll-margin-top:70px}
+.nicho-hdr{display:flex;align-items:flex-start;gap:12px;margin-bottom:1.5rem;padding-bottom:1.25rem;border-bottom:1px solid var(--b1)}
+.nicho-num{font-family:var(--mono);font-size:10px;color:var(--accent);background:rgba(170,255,0,.08);border:1px solid rgba(170,255,0,.15);border-radius:5px;padding:3px 8px;flex-shrink:0;margin-top:4px}
+.nicho-title{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.nicho-sub{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.score-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.score-pill{padding:2px 8px;border-radius:99px;font-size:10px;font-weight:500;font-family:var(--mono)}
+.sp-g{background:rgba(170,255,0,.1);color:var(--accent);border:1px solid rgba(170,255,0,.15)}
+.sp-a{background:rgba(255,170,0,.08);color:var(--amber);border:1px solid rgba(255,170,0,.15)}
+.sp-r{background:rgba(255,85,85,.08);color:var(--red);border:1px solid rgba(255,85,85,.15)}
+
+/* TABS */
+.section-tabs{display:flex;gap:4px;margin-bottom:1rem;flex-wrap:wrap;border-bottom:1px solid var(--b1);padding-bottom:.75rem}
+.stab{padding:5px 12px;border-radius:6px;font-size:11px;font-family:var(--mono);cursor:pointer;border:1px solid transparent;background:transparent;color:var(--muted);transition:all .12s}
+.stab:hover{color:var(--text);background:var(--s2)}
+.stab.on{background:var(--s2);color:var(--accent);border-color:rgba(170,255,0,.25)}
+.tab-content{display:none}.tab-content.visible{display:block}
+
+/* BLOCKS */
+.block{background:var(--s1);border:1px solid var(--b1);border-radius:10px;padding:1.1rem;margin-bottom:.75rem}
+.block-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;margin-bottom:.75rem;display:flex;align-items:center;gap:5px}
+.block-label::before{content:'';display:block;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.block ul{padding-left:1rem}.block li{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:1px}
+.block li::marker{color:var(--accent)}.block p{font-size:12px;color:var(--muted);line-height:1.7}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+
+/* AUTO ITEMS */
+.auto-item{background:var(--s2);border-radius:8px;padding:.875rem;margin-bottom:6px}
+.auto-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px}
+.auto-desc{font-size:11px;color:var(--muted);line-height:1.6}
+
+/* PACK CARDS */
+.pack{border-radius:10px;padding:1.1rem;border:1px solid var(--b1)}
+.pack-basic{background:var(--s1)}
+.pack-pro{background:var(--s2);border-color:var(--b2)}
+.pack-premium{background:linear-gradient(135deg,rgba(170,255,0,.05),var(--s2));border-color:rgba(170,255,0,.2)}
+.pack-badge{font-family:var(--mono);font-size:9px;font-weight:500;padding:2px 8px;border-radius:99px;display:inline-block;margin-bottom:.75rem}
+.pack-basic .pack-badge{background:rgba(119,119,119,.12);color:var(--muted)}
+.pack-pro .pack-badge{background:rgba(77,159,255,.1);color:var(--blue)}
+.pack-premium .pack-badge{background:rgba(170,255,0,.1);color:var(--accent)}
+.pack-name{font-size:14px;font-weight:700;margin-bottom:.5rem}
+.pack-price .setup{font-size:18px;font-weight:700;color:var(--text);font-family:var(--mono)}
+.pack-price .monthly{font-size:11px;color:var(--muted);margin-top:2px}
+.pack-feats{list-style:none;padding:0;margin-top:.75rem}
+.pack-feats li{font-size:11px;color:var(--muted);padding:4px 0;border-bottom:1px solid var(--b1);display:flex;align-items:flex-start;gap:6px}
+.pack-feats li:last-child{border-bottom:none}
+.pack-feats li::before{content:'→';color:var(--accent);flex-shrink:0;font-size:10px;margin-top:2px}
+
+/* ROI */
+.roi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:.75rem}
+.roi-item{background:var(--s2);border-radius:8px;padding:.75rem;text-align:center}
+.roi-val{font-size:16px;font-weight:800;color:var(--accent);font-family:var(--mono)}
+.roi-lab{font-size:10px;color:var(--muted);margin-top:3px}
+
+/* OFERTA IRRESISTIBLE */
+.oferta-block{background:linear-gradient(135deg,rgba(170,255,0,.05),rgba(170,255,0,.02));border:1px solid rgba(170,255,0,.15);border-radius:10px;padding:1.1rem;margin-bottom:.75rem}
+.oferta-block-label{font-family:var(--mono);font-size:9px;color:var(--accent);letter-spacing:.1em;margin-bottom:.5rem}
+.oferta-block-text{font-size:13px;font-weight:600;color:var(--text);line-height:1.6}
+
+/* MESSAGE BLOCKS */
+.msg-block{background:var(--s1);border:1px solid var(--b1);border-radius:10px;margin-bottom:.75rem;overflow:hidden}
+.msg-hdr{display:flex;align-items:center;gap:8px;padding:.75rem 1rem;border-bottom:1px solid var(--b1);flex-wrap:wrap}
+.msg-badge{font-family:var(--mono);font-size:9px;padding:2px 8px;border-radius:99px;flex-shrink:0}
+.mb-prosp{background:rgba(170,255,0,.1);color:var(--accent);border:1px solid rgba(170,255,0,.2)}
+.mb-email{background:rgba(77,159,255,.1);color:var(--blue);border:1px solid rgba(77,159,255,.2)}
+.mb-wa{background:rgba(0,204,153,.1);color:var(--teal);border:1px solid rgba(0,204,153,.2)}
+.mb-remind{background:rgba(255,170,0,.1);color:var(--amber);border:1px solid rgba(255,170,0,.2)}
+.msg-hdr-name{font-size:12px;font-weight:600;flex:1}
+.msg-timing{font-family:var(--mono);font-size:9px;color:var(--muted)}
+.copy-btn{background:var(--s2);border:1px solid var(--b2);border-radius:5px;padding:3px 8px;font-size:9px;color:var(--muted);cursor:pointer;font-family:var(--mono);transition:all .12s;white-space:nowrap}
+.copy-btn:hover{color:var(--accent);border-color:rgba(170,255,0,.3)}
+.copy-btn.ok{color:var(--accent);border-color:rgba(170,255,0,.4)}
+.msg-body{padding:1rem;font-size:12px;color:#ccc;line-height:1.8;white-space:pre-wrap;font-family:var(--mono);font-style:italic}
+.msg-note{padding:.5rem 1rem;background:var(--s2);border-top:1px solid var(--b1);font-size:10px;color:var(--muted);font-family:var(--mono)}
+.msg-note::before{content:'💡 '}
+
+/* EMAIL PREVIEW */
+.email-meta{padding:.75rem 1rem;border-bottom:1px solid var(--b1)}
+.email-field{display:flex;gap:8px;font-size:11px;margin-bottom:3px}
+.ef-label{color:var(--muted);min-width:44px;font-family:var(--mono)}
+.ef-val{color:var(--text)}
+.email-subject-big{font-size:14px;font-weight:700;margin-bottom:.875rem}
+.email-cta{display:inline-block;background:var(--accent);color:#000;font-weight:700;font-size:12px;padding:8px 20px;border-radius:7px;margin:.5rem 0 .875rem;cursor:pointer}
+.email-firma{font-size:11px;color:var(--muted2);border-top:1px solid var(--b1);padding-top:.75rem;margin-top:.75rem;font-family:var(--mono)}
+
+/* TOOLS */
+.tools-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:.5rem}
+.tool-tag{background:var(--s2);border:1px solid var(--b2);border-radius:5px;padding:3px 9px;font-size:10px;color:var(--muted);font-family:var(--mono)}
+
+/* PROSP BLOCK */
+.prosp-block{background:var(--s2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:.875rem 1rem;margin-bottom:6px;font-size:12px;color:var(--muted);line-height:1.6}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--accent);color:#000;font-family:var(--mono);font-size:11px;font-weight:600;padding:8px 16px;border-radius:7px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999}
+.toast.show{opacity:1}
+
+hr.div{border:none;border-top:1px solid var(--b1);margin:2rem 0}
+.empty{text-align:center;padding:3rem;color:var(--muted);font-size:13px}
+
+@media(max-width:900px){.sidebar{display:none}.two-col,.three-col{grid-template-columns:1fr}}
+@media(max-width:600px){.hero h1{font-size:24px}.roi-row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast">Copiado ✓</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="logo">IMPULSA<span>.STUDIO</span></div>
+    <div class="top-meta">MASTER CLIPBOARD · 25 NICHOS · v1.0</div>
+  </div>
+  <div class="top-right">
+    <input class="search" type="text" placeholder="Buscar nicho..." id="searchInput" oninput="filterNichos(this.value)">
+  </div>
+</div>
+
+<div class="layout">
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div style="padding:0 0 1rem">
+    <div class="nav-label">25 NICHOS</div>
+    <div id="nav-list"></div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">MASTER CLIPBOARD — TODO EN UN SOLO LUGAR</div>
+  <h1>Tu arsenal completo<br>de <em>automatización IA</em></h1>
+  <p>25 nichos. Mensajes de prospección (gancho + oferta early adopter + cierre). Sistema de reseñas Google (email + WhatsApp + recordatorio). Packs comerciales, ROI y automatizaciones. Listo para copiar y usar.</p>
+  <div class="hero-stats">
+    <div><div class="hs-n">25</div><div class="hs-l">Nichos</div></div>
+    <div><div class="hs-n">175+</div><div class="hs-l">Mensajes listos</div></div>
+    <div><div class="hs-n">75</div><div class="hs-l">Packs comerciales</div></div>
+    <div><div class="hs-n">€200</div><div class="hs-l">Oferta early adopter</div></div>
+  </div>
+</div>
+
+<!-- OFERTA BANNER -->
+<div class="oferta-banner">
+  <div class="ob-tag">TU OFERTA DE LANZAMIENTO — EARLY ADOPTER</div>
+  <div class="ob-title">Solo 3 plazas · Instalación gratis · 3 meses a €200/mes</div>
+  <div class="ob-body">Estás entrando en el nicho ahora y necesitas 3 casos de éxito reales. Regalas la instalación (valor €1.000) y cobras solo €200/mes durante 3 meses. Después, precio de mercado. <strong style="color:var(--text)">Incluye siempre el sistema de reseñas Google como valor añadido sin coste extra.</strong></div>
+  <div class="ob-pills">
+    <span class="pill pill-g">Instalación GRATIS (valor €1.000)</span>
+    <span class="pill pill-a">€200/mes × 3 meses</span>
+    <span class="pill pill-b">Solo 3 plazas disponibles</span>
+    <span class="pill pill-g">+ Sistema reseñas Google incluido</span>
+  </div>
+</div>
+
+<!-- NICHOS CONTAINER -->
+<div id="nichos-container"></div>
+<div class="empty" id="empty-state" style="display:none">No se encontraron nichos.</div>
+
+</main>
+</div>
+
+<script>
+const DATA = [
+  {
+    id:1,icon:"🦷",name:"Clínicas Dentales",
+    sub:"Alto poder adquisitivo · Retención natural · Dolor urgente",
+    scores:{urgencia:9,pago:9,recurrencia:9,facilidad:9,escala:8},
+    dolores:["WhatsApp sin respuesta fuera de horario clínico","Citas no confirmadas = huecos vacíos","Leads de Instagram o web sin seguimiento","Pacientes que abandonan el tratamiento","Sin reactivación a pacientes +6 meses sin visita","Llamadas perdidas durante la consulta"],
+    automatizaciones:[
+      {n:"Agente de Voz IA 24/7",d:"Atiende llamadas perdidas, responde preguntas frecuentes, agenda citas directamente en el calendario sin intervención humana."},
+      {n:"Bot WhatsApp Inteligente",d:"Responde en segundos, cualifica el tipo de consulta (urgencia, revisión, presupuesto), agenda cita o deriva al dentista."},
+      {n:"Recordatorios Automáticos",d:"WhatsApp 48h y 2h antes de la cita con opción de confirmar, cancelar o reagendar. Rellena huecos desde lista de espera."},
+      {n:"Reactivación de Pacientes",d:"Detecta pacientes sin visita en 3, 6 o 12 meses y envía secuencia personalizada con oferta de revisión."},
+      {n:"Captación Instagram → CRM",d:"Leads que comentan o hacen DM en Instagram entran automáticamente en CRM y reciben respuesta instantánea."}
+    ],
+    herramientas:["Retell AI","Make","Go High Level","WhatsApp Business API","OpenAI GPT-4o","Google Calendar","Calendly"],
+    packs:{
+      basic:{name:"Pack Clínica Esencial",items:["Bot WhatsApp respuesta 24/7","Recordatorio de cita automático (24h+2h)","Confirmación/cancelación automática","Dashboard básico"],setup:"€1.200",mensual:"€250",roi:"5–8 citas recuperadas/mes"},
+      pro:{name:"Pack Clínica Pro",items:["Todo lo del Esencial","Agente de Voz IA para llamadas","Reactivación de pacientes inactivos","Captación leads Instagram → CRM","Seguimiento post-tratamiento","Reportes mensuales automáticos"],setup:"€2.500",mensual:"€450",roi:"10–15 citas extra/mes"},
+      premium:{name:"Pack Clínica Full IA",items:["Todo lo del Pro","CRM dental completo automatizado","Agente de voz con conocimiento de tratamientos","Upsell automático entre tratamientos","Campaña de referidos automatizada","Integración con software dental"],setup:"€4.500",mensual:"€700",roi:"€5.000–12.000 extra/mes"}
+    },
+    oferta:"Recuperamos las citas que tu clínica pierde cada semana sin que tengas que hacer nada. IA responde WhatsApps, confirma citas y reactiva pacientes inactivos automáticamente — 24/7.",
+    roi:{dinero:"€3.000–8.000/mes",tiempo:"15–20h/mes",resultado:"10–20 citas extra"},
+    prospeccion:"Google Maps 'clínica dental [ciudad]' → llama fuera de horario y si no responden WhatsApp → prospecto. Instagram: clínicas con anuncios activos.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\nUna pregunta rápida: ¿cuántos WhatsApps de pacientes os quedan sin respuesta fuera de horario?\n\nLo pregunto porque la mayoría de clínicas dentales pierden entre 5 y 10 citas a la semana por esto sin darse cuenta.",note:"No menciones nada de venta. Solo la pregunta. Espera respuesta.",timing:"Día 1 · Frío total"},
+      g2:{body:"Mira, te cuento el contexto: estoy especializándome ahora en automatización IA para clínicas dentales y quiero tener 3 casos de éxito reales en el sector antes de escalar.\n\nPor eso estoy ofreciendo esto a 3 clínicas:\n→ Instalación completa del sistema: GRATIS (normalmente cobro €1.000)\n→ Solo pagas €200/mes durante 3 meses\n→ El sistema responde WhatsApps 24/7, confirma citas automáticamente y reactiva pacientes\n\nAdemás incluyo un sistema que pide reseñas en Google automáticamente después de cada visita. En 30 días veréis el rating subir.\n\nSolo tengo 3 plazas. ¿Hablamos 15 minutos?",note:"Si ya respondieron al mensaje 1, empieza directamente desde 'Mira, te cuento el contexto'.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], sé que estáis a tope en la clínica.\n\nSolo quería cerrar el loop: estoy dando las últimas 3 plazas de mi programa de lanzamiento para clínicas dentales — instalación gratis y 3 meses a €200.\n\nSi en algún momento os interesa, aquí estoy.\n\nQue vaya bien la semana 🙌",note:"Tono cero presión. Este mensaje tiene más respuestas de las que esperas.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"Gracias por vuestra visita — ¿nos dejáis vuestra opinión?",
+      emailBody:"Hola [Nombre],\n\nMuchas gracias por confiar en [Nombre de la clínica] para vuestro tratamiento.\n\nNos importa mucho saber cómo ha sido vuestra experiencia. ¿Podríais dedicar 30 segundos a dejarnos una reseña en Google?\n\nNo solo nos ayuda a mejorar, también ayuda a otras personas a encontrar una clínica de confianza cerca de ellas.",
+      emailFirma:"El equipo de [Nombre clínica]\n[Teléfono] · [Dirección]",
+      emailNote:"Personaliza con el tipo de tratamiento si lo tienes en el CRM.",
+      waBody:"Hola [Nombre] 👋\n\nGracias por venir hoy a la clínica. Esperamos que todo haya ido genial.\n\n¿Te importaría dejarnos una reseña en Google? Solo son 30 segundos y nos ayuda muchísimo 🙏\n\n👉 [LINK GOOGLE]\n\n¡Muchísimas gracias!",
+      waNote:"El link tiene que ser visible sin hacer scroll.",
+      reminderBody:"Hola [Nombre], te escribo rápido 😊\n\nEl otro día te mandé el link para dejarnos una reseña en Google. Si tienes un momento, te lo dejo de nuevo:\n\n👉 [LINK GOOGLE]\n\n¡Gracias de antemano! Que todo vaya bien.",
+      reminderNote:"Solo un recordatorio. Nunca dos."
+    }
+  },
+  {
+    id:2,icon:"💅",name:"Centros de Estética",
+    sub:"Alta recurrencia · No-shows costosos · Propietarias tech-friendly",
+    scores:{urgencia:8,pago:7,recurrencia:9,facilidad:9,escala:9},
+    dolores:["No-shows que dejan horas vacías sin aviso","Gestión de reservas 100% manual por WhatsApp","Sin lista de espera automatizada","Sin campaña de reactivación de clientas inactivas","Sin captación digital de nuevas clientas"],
+    automatizaciones:[
+      {n:"Bot de Reservas WhatsApp",d:"Gestiona reservas, cambios y cancelaciones sin intervención humana. Muestra disponibilidad en tiempo real."},
+      {n:"Sistema Anti No-Show",d:"Recordatorio 48h + 2h antes. Si hay cancelación, activa lista de espera automáticamente y llena el hueco."},
+      {n:"Campaña de Reactivación",d:"Detecta clientas sin visita en 45/90 días y envía secuencia con oferta personalizada para que vuelvan."},
+      {n:"Captación Instagram DMs",d:"Responde automáticamente a comentarios y DMs de Instagram con info del centro y enlace de reserva."},
+      {n:"Programa de Fidelización IA",d:"Premia visitas recurrentes, cumpleaños y referencias con ofertas automáticas via WhatsApp."}
+    ],
+    herramientas:["Make","WhatsApp Business API","Google Calendar","OpenAI","Acuity Scheduling","Go High Level"],
+    packs:{
+      basic:{name:"Pack Belleza Starter",items:["Bot reservas WhatsApp","Recordatorio anti no-show 48h+2h","Confirmación automática","Lista de espera básica"],setup:"€800",mensual:"€180",roi:"Eliminar 80% de no-shows"},
+      pro:{name:"Pack Belleza Pro",items:["Todo lo del Starter","Reactivación clientas inactivas","Captación leads Instagram","Programa de fidelización básico","Reportes mensuales"],setup:"€1.800",mensual:"€320",roi:"€1.000–2.500/mes recuperados"},
+      premium:{name:"Pack Belleza Full IA",items:["Todo lo del Pro","CRM completo de clientas","Campañas estacionales automáticas","Upsell de servicios complementarios","Campaña de referidos automatizada","Agente de voz IA"],setup:"€3.200",mensual:"€500",roi:"€2.000–4.000/mes recuperados"}
+    },
+    oferta:"Eliminamos los no-shows de tu centro de estética y gestionamos todas las reservas automáticamente para que puedas centrarte en tus clientas, no en el móvil.",
+    roi:{dinero:"€800–2.500/mes",tiempo:"10–15h/mes",resultado:"15–25 citas extra"},
+    prospeccion:"Instagram: centros con +500 seguidores pero sin enlace de reserva en bio. Google Maps: filtra por zona y llama directamente.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Cuántos no-shows tenéis a la semana? Es decir, clientas que reservan y no aparecen sin avisar.\n\nTe pregunto porque para la mayoría de centros de estética es el problema que más dinero cuesta al mes y menos se ve.",note:"Pregunta directa al dolor. Sin presentarte todavía.",timing:"Día 1 · Frío total"},
+      g2:{body:"Gracias por responder.\n\nTe explico por qué te pregunto: me estoy especializando en automatización para centros de estética y necesito 3 centros reales para demostrar resultados.\n\nLo que ofrezco a esas 3 plazas:\n→ Instalación gratis (valor €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema elimina los no-shows, gestiona reservas por WhatsApp y reactiva clientas inactivas\n\nAdemás incluyo sin coste extra un sistema que pide reseñas en Google automáticamente después de cada servicio. En 30 días veis el rating subir.\n\nTres meses para que lo veáis funcionando. Sin riesgo.\n\n¿Hablamos 15 minutos esta semana?",note:"El 'sin riesgo' es clave. El sistema de reseñas como extra cierra la duda.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], no te molesto más 😊\n\nSolo dejo dicho que tengo 3 plazas de mi programa de lanzamiento para centros de estética — instalación gratis + 3 meses a €200 para conseguir casos de éxito reales.\n\nSi en algún momento os viene bien, aquí estoy.\n\n¡Mucho éxito con el centro!",note:"El emoji suaviza. Cierra sin presión.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo te ha ido el tratamiento? Cuéntanoslo en Google",
+      emailBody:"Hola [Nombre],\n\nFue un placer tenerte hoy en [Nombre del centro] ✨\n\nSi el tratamiento te gustó, nos encantaría que compartieras tu experiencia en Google. Son solo 30 segundos y nos ayuda a llegar a más personas como tú.",
+      emailFirma:"Con cariño, el equipo de [Nombre del centro]",
+      emailNote:"El emoji ✨ conecta bien con el sector de estética.",
+      waBody:"Hola [Nombre]! 😊\n\nQué alegría haberte tenido hoy. Esperamos que hayas salido encantada.\n\nSi te gustó la experiencia, ¿te animarías a dejarnos una reseña en Google? Con esto nos ayudas muchísimo a crecer 🙏\n\n👉 [LINK GOOGLE]\n\n¡Mil gracias!",
+      waNote:"Para estética el tono afectivo funciona muy bien.",
+      reminderBody:"Hola [Nombre] 💕\n\nLa semana pasada te mandé el link de Google y no sé si te llegó bien. Te lo paso de nuevo por si acaso:\n\n👉 [LINK GOOGLE]\n\n¡Sin compromiso! Pero si lo haces nos alegras el día 😊",
+      reminderNote:"Tono informal y cercano. Nunca parezcas un robot."
+    }
+  },
+  {
+    id:3,icon:"🏃",name:"Clínicas de Fisioterapia",
+    sub:"Abandono de pacientes costoso · Profesionales con alto ingreso · Poco competido",
+    scores:{urgencia:8,pago:8,recurrencia:9,facilidad:8,escala:8},
+    dolores:["Pacientes que abandonan en sesión 3 de 10","Sin recordatorio = alta tasa de no-shows","Sin seguimiento post-alta","Sin captación de nuevos pacientes online","Sin reactivación de pacientes dados de alta"],
+    automatizaciones:[
+      {n:"Recordatorio de Sesión",d:"WhatsApp automático 24h antes con confirmación, cambio o cancelación. Activa lista de espera si hay hueco."},
+      {n:"Seguimiento Anti-Abandono",d:"Detecta pacientes que llevan 3 sesiones sin continuar y envía secuencia de reactivación personalizada."},
+      {n:"Bot de Captación Web",d:"Formulario inteligente que cualifica al paciente, calcula presupuesto estimado y agenda primera visita."},
+      {n:"Seguimiento Post-Alta",d:"Secuencia con ejercicios, consejos y recordatorio de revisión a los 3 y 6 meses post-alta."},
+      {n:"Automatización de Presupuestos",d:"El paciente rellena el formulario y recibe presupuesto personalizado por WhatsApp en segundos."}
+    ],
+    herramientas:["Make","WhatsApp Business API","OpenAI","Go High Level","Typeform","Google Sheets","Calendly"],
+    packs:{
+      basic:{name:"Pack Fisio Starter",items:["Recordatorio de sesión automático","Confirmación/cambio/cancelación","Lista de espera básica","Dashboard de asistencia"],setup:"€900",mensual:"€200",roi:"Reducir no-shows 60%"},
+      pro:{name:"Pack Fisio Pro",items:["Todo lo del Starter","Sistema anti-abandono de pacientes","Bot de captación y presupuestos","Seguimiento post-alta","CRM básico de pacientes"],setup:"€2.000",mensual:"€380",roi:"€2.000–4.000/mes recuperados"},
+      premium:{name:"Pack Fisio Full IA",items:["Todo lo del Pro","Agente de voz IA para llamadas","CRM completo con historial","Campañas estacionales","Solicitud de reseñas Google automática"],setup:"€3.500",mensual:"€580",roi:"€5.000–8.000/mes recuperados"}
+    },
+    oferta:"Recuperamos los pacientes que abandonan el tratamiento y llenamos tu agenda automáticamente para que no pierdas los €350 que vale cada sesión que no se completa.",
+    roi:{dinero:"€2.000–5.000/mes",tiempo:"8–12h/mes",resultado:"10–15 pacientes retenidos"},
+    prospeccion:"Colegio de Fisioterapeutas por comunidad autónoma → directorio público. Google Maps. LinkedIn fisioterapeutas autónomos.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Sabéis cuántos pacientes os abandonan el tratamiento antes de terminarlo?\n\nLo pregunto porque cada paciente que se va en la sesión 3 de 10 son €300–500 que no entran. Y en la mayoría de clínicas pasa con más frecuencia de lo que parece.",note:"El dato económico concreto desde el primer mensaje.",timing:"Día 1 · Frío total"},
+      g2:{body:"Me alegra que me respondas.\n\nTe cuento: estoy entrando ahora en el sector de fisioterapia con sistemas de automatización IA y quiero conseguir 3 clínicas reales para demostrar resultados.\n\nPor eso lo hago así de fácil para esas 3 plazas:\n→ Instalación completa: GRATIS (precio normal €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema manda recordatorios antes de cada sesión, detecta pacientes que llevan días sin venir y hace seguimiento post-alta\n\nAdemás incluyo un sistema de reseñas Google automático: después de cada sesión completada el paciente recibe un WhatsApp pidiendo su opinión. En 30 días veis el rating subir.\n\n¿Os va bien una llamada esta semana?",note:"Menciona el seguimiento post-alta, que es lo que más les sorprende.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], entiendo que estáis muy ocupados con los pacientes.\n\nSolo quería comentarte que me quedan 3 plazas en mi programa de lanzamiento para clínicas de fisio — instalación gratis + 3 meses a €200/mes.\n\nSi en algún momento os interesa saber más, aquí estoy.\n\nBuen fin de semana 🙌",note:"Breve y limpio.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"Esperamos que te encuentres mejor — ¿nos cuentas tu experiencia?",
+      emailBody:"Hola [Nombre],\n\nNos alegra que hayas podido venir a la clínica. Esperamos que la sesión te haya ayudado a sentirte mejor.\n\nSi estás satisfecho/a con el tratamiento, te agradecemos mucho si puedes dejarnos una opinión en Google. Ayuda a otras personas con los mismos problemas a encontrarnos.",
+      emailFirma:"El equipo de [Clínica Fisioterapia]",
+      emailNote:"En salud el tono tiene que ir de bienestar del paciente, no del negocio.",
+      waBody:"Hola [Nombre] 👋\n\n¿Cómo te encuentras tras la sesión de hoy? Esperamos que bien.\n\nSi la experiencia en la clínica te ha gustado, te agradecería mucho si pudieras dejarnos una reseña en Google. Son 30 segundos y nos ayuda muchísimo 🙏\n\n👉 [LINK GOOGLE]\n\n¡Que te recuperes pronto!",
+      waNote:"La pregunta de '¿cómo te encuentras?' abre el mensaje de forma natural.",
+      reminderBody:"Hola [Nombre], ¿cómo llevas la recuperación?\n\nTe escribo porque la semana pasada te mandé el link para dejarnos una reseña en Google:\n\n👉 [LINK GOOGLE]\n\n¡Sin prisa! Y que todo vaya bien.",
+      reminderNote:"Si responden, sabes que están mejor y puedes proponer próxima cita."
+    }
+  },
+  {
+    id:4,icon:"🍽️",name:"Restaurantes",
+    sub:"Llamadas perdidas en servicio · Sector masivo · Ticket accesible",
+    scores:{urgencia:7,pago:7,recurrencia:8,facilidad:8,escala:9},
+    dolores:["Llamadas perdidas durante el servicio","Sin sistema de reservas online activo","Sin recordatorio = no-shows frecuentes","Sin respuesta a reseñas de Google","Sin gestión de lista de espera en hora punta"],
+    automatizaciones:[
+      {n:"Agente de Voz IA para Reservas",d:"Atiende todas las llamadas perdidas, gestiona reservas, confirmaciones y cancelaciones con voz natural. Funciona 24/7."},
+      {n:"Bot WhatsApp Reservas",d:"Canal alternativo de reservas automatizado. Muestra disponibilidad, gestiona grupos y eventos especiales."},
+      {n:"Respuesta Automática Reseñas Google",d:"IA genera respuestas personalizadas a cada reseña en menos de 1 hora. Mejora posicionamiento local."},
+      {n:"Lista de Espera Digital",d:"Cuando no hay mesa, el cliente entra en lista de espera. Si hay cancelación, recibe WhatsApp automático."},
+      {n:"Email Marketing Fidelización",d:"Captura email en la reserva y envía campañas automáticas: menú del día, eventos, cumpleaños."}
+    ],
+    herramientas:["Retell AI","Make","OpenAI","Google Business API","Mailchimp","WhatsApp Business API"],
+    packs:{
+      basic:{name:"Pack Restaurante Starter",items:["Bot WhatsApp reservas básico","Recordatorio de reserva automático","Respuesta automática reseñas Google","Dashboard reservas"],setup:"€700",mensual:"€180",roi:"10–15 reservas extra/semana"},
+      pro:{name:"Pack Restaurante Pro",items:["Todo lo del Starter","Agente de voz IA para llamadas","Lista de espera automatizada","Captación email + campaña fidelización","Encuesta satisfacción post-visita"],setup:"€1.800",mensual:"€320",roi:"€1.500–3.000/mes extra"},
+      premium:{name:"Pack Restaurante Full IA",items:["Todo lo del Pro","CRM de clientes completo","Campañas especiales automatizadas","Sistema de referidos","Agente de voz personalizado"],setup:"€3.500",mensual:"€550",roi:"€3.000–6.000/mes extra"}
+    },
+    oferta:"Tu restaurante pierde reservas cada vez que no cogéis el teléfono durante el servicio. Nuestro sistema atiende todas las llamadas, gestiona reservas y responde reseñas automáticamente — para que solo tengáis que cocinar.",
+    roi:{dinero:"€1.500–4.000/mes",tiempo:"5–8h/sem",resultado:"20–40 reservas extra"},
+    prospeccion:"Llama en horario de servicio. Si no cogen → prospecto ideal. Busca restaurantes sin reserva online visible.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\nIntenté llamar al restaurante para ver cómo funcionaba vuestra gestión de reservas y no pude comunicar.\n\n¿Cuántas llamadas así perdéis a la semana cuando estáis en pleno servicio?",note:"Hazlo de verdad antes de escribir. Es el gancho más efectivo para restaurantes.",timing:"Día 1 · Frío total"},
+      g2:{body:"Gracias por responder.\n\nTe digo por qué lo hago: estoy especializándome en automatización IA para restaurantes y necesito 3 casos de éxito reales.\n\nEsto es lo que ofrezco a esas 3 plazas:\n→ Instalación gratis (normalmente €1.000)\n→ Solo €200/mes durante 3 meses\n→ Un agente de voz IA que atiende todas las llamadas perdidas y gestiona reservas automáticamente\n\nAdemás incluyo un sistema de reseñas automático: después de cada reserva completada el cliente recibe un mensaje en WhatsApp para valorar su experiencia en Google.\n\n¿Os puedo mostrar cómo suena el agente en una llamada de 15 minutos?",note:"Ofrece que escuchen el agente de voz. Es el demo más impactante para este nicho.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], sé que en hostelería el tiempo es oro.\n\nSolo dejo dicho: me quedan 3 plazas de mi programa de lanzamiento para restaurantes — agente de voz IA que gestiona reservas, instalación gratis + 3 meses a €200.\n\nSi os interesa en algún momento, aquí estoy.\n\nQue vaya lleno el servicio 🍽️",note:"El cierre con contexto del sector conecta con hosteleros.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo fue la experiencia en [Nombre del restaurante]?",
+      emailBody:"Hola [Nombre],\n\nGracias por elegirnos esta vez. Ha sido un placer teneros en [Nombre del restaurante].\n\nSi la experiencia os gustó, nos haría muy felices que lo contarais en Google. Cada reseña nos ayuda a que más personas nos descubran.",
+      emailFirma:"[Nombre del restaurante] · [Dirección] · [Web]",
+      emailNote:"Para restaurantes el email puede incluir una foto del plato estrella. Aumenta el CTR.",
+      waBody:"Hola [Nombre]! 🍽️\n\nGracias por venir hoy. Esperamos que todo os haya gustado.\n\nSi la experiencia fue buena, ¿nos dejáis una reseña en Google? Nos ayuda mucho y solo son 30 segundos:\n\n👉 [LINK GOOGLE]\n\n¡Hasta la próxima! 🙌",
+      waNote:"Para restaurantes el tono tiene que ser cálido pero no demasiado íntimo.",
+      reminderBody:"Hola [Nombre]! Sé que la semana está a tope.\n\nSolo quería recordaros el link de Google por si os apetece dejarnos vuestra opinión:\n\n👉 [LINK GOOGLE]\n\n¡Sin presión y gracias por venir!",
+      reminderNote:"Corto y sin presión. Los restaurantes tienen clientes de alta frecuencia."
+    }
+  },
+  {
+    id:5,icon:"🏠",name:"Inmobiliarias",
+    sub:"Ticket altísimo · Leads sin seguimiento · ROI clarísimo",
+    scores:{urgencia:8,pago:9,recurrencia:8,facilidad:7,escala:7},
+    dolores:["Leads de portales sin respuesta en menos de 30 minutos","Sin cualificación automática de interesados","Sin CRM ni secuencias de seguimiento","Agentes perdiendo tiempo con indecisos","Sin alertas de nuevas propiedades a leads"],
+    automatizaciones:[
+      {n:"Bot de Cualificación de Leads",d:"Responde en segundos a leads de portales. Cualifica automáticamente: presupuesto, zona, tipo de propiedad, urgencia."},
+      {n:"Secuencia de Seguimiento",d:"WhatsApp + email automático cada 3/7/15 días a leads que no han visitado."},
+      {n:"Agente IA de Visitas",d:"Agenda visitas automáticamente, manda recordatorio y recoge feedback post-visita."},
+      {n:"Alertas de Propiedades",d:"Cuando entra una propiedad que encaja con el perfil de un lead → WhatsApp automático personalizado."},
+      {n:"Generación de Dossiers",d:"IA genera dossier de propiedad completo en segundos."}
+    ],
+    herramientas:["Make","Go High Level","OpenAI","WhatsApp Business API","Idealista API","Google Calendar","Pipedrive"],
+    packs:{
+      basic:{name:"Pack Inmobiliaria Starter",items:["Respuesta automática a leads portales","CRM básico automatizado","Recordatorio de visita","Seguimiento básico post-visita"],setup:"€1.200",mensual:"€280",roi:"3–5 ventas extra/trimestre"},
+      pro:{name:"Pack Inmobiliaria Pro",items:["Todo lo del Starter","Bot de cualificación inteligente","Secuencia de seguimiento 30 días","Alertas de propiedades automáticas","Generación de dossiers con IA"],setup:"€2.800",mensual:"€520",roi:"1–2 ventas extra/mes = €5.000–15.000"},
+      premium:{name:"Pack Inmobiliaria Full IA",items:["Todo lo del Pro","Agente de voz IA para llamadas entrantes","CRM completo integrado con portales","Automatización de documentación","Campañas de captación de propietarios"],setup:"€5.000",mensual:"€900",roi:"€20.000–50.000/mes en comisiones"}
+    },
+    oferta:"Respondemos a todos tus leads de Idealista en menos de 60 segundos, los cualificamos automáticamente y hacemos el seguimiento hasta que estén listos para comprar.",
+    roi:{dinero:"€5.000–15.000/venta",tiempo:"20–30h/mes",resultado:"2–5 ventas extra"},
+    prospeccion:"Idealista/Fotocasa: agentes con muchos anuncios. LinkedIn agentes inmobiliarios. Re/Max, Century21: franquiciados individuales.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\nUna pregunta directa: ¿cuántos leads de Idealista o Fotocasa respondéis en menos de 5 minutos?\n\nLo pregunto porque el 70% de compradores elige la primera agencia que les responde. Si tardáis más de 30 minutos, ya han elegido.",note:"El dato de Idealista es real y muy conocido en el sector.",timing:"Día 1 · Frío total"},
+      g2:{body:"Gracias por la respuesta.\n\nTe explico: me estoy especializando en automatización para inmobiliarias y quiero 3 agencias reales para demostrar resultados.\n\nPara esas 3 plazas lo hago así:\n→ Instalación gratis (valor €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema responde a cada lead en menos de 60 segundos, lo cualifica y hace seguimiento durante 30 días\n\nAdemás incluyo sistema de reseñas Google automático para que cada cliente satisfecho deje su opinión sin que tengas que pedirlo.\n\nTú solo hablas con quien de verdad va a comprar.\n\n¿Hablamos 15 minutos?",note:"'Solo hablas con quien va a comprar' es el gancho más fuerte para agentes.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], no te robo más tiempo.\n\nQuería comentarte que me quedan 3 plazas de lanzamiento para agencias — instalación gratis del sistema + 3 meses a €200/mes.\n\nSi en algún momento te interesa, ya sabes dónde estoy.\n\nBuena semana y muchas ventas 🏠",note:"Cierre limpio.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo fue el proceso de compra/alquiler? Tu opinión importa",
+      emailBody:"Hola [Nombre],\n\nHa sido un placer acompañarte en este proceso. Sabemos que buscar piso o casa no es fácil y nos alegra haber podido ayudarte.\n\nSi estás contento/a con cómo ha ido todo, te agradecería mucho que compartieras tu experiencia en Google. Ayuda a otras familias a encontrar un agente de confianza.",
+      emailFirma:"[Nombre del agente]\n[Agencia] · [Teléfono] · [Web]",
+      emailNote:"Personalizar con el nombre del agente (no solo la agencia) aumenta muchísimo la conversión.",
+      waBody:"Hola [Nombre]! 🏠\n\nHa sido un placer trabajar contigo. Espero que estés feliz con el resultado.\n\nSi la experiencia te ha gustado, ¿me harías el favor de dejar una reseña en Google? Me ayuda muchísimo a que más personas me encuentren.\n\n👉 [LINK GOOGLE]\n\n¡Gracias de corazón!",
+      waNote:"El agente habla en primera persona. Mucho más personal.",
+      reminderBody:"Hola [Nombre]! ¿Todo bien en el nuevo piso/casa?\n\nTe escribo porque te mandé el link de Google el otro día:\n\n👉 [LINK GOOGLE]\n\n¡Sin ninguna prisa! Solo si tienes un momento.",
+      reminderNote:"Preguntar por el nuevo piso a veces abre conversación de referidos."
+    }
+  },
+  {
+    id:6,icon:"🔧",name:"Talleres Mecánicos",
+    sub:"Altísima recurrencia · Recordatorios = ingresos directos · Poco digitalizado",
+    scores:{urgencia:6,pago:7,recurrencia:9,facilidad:8,escala:8},
+    dolores:["Sin recordatorio de ITV, revisión o cambio de aceite","Sin seguimiento post-reparación","Sin sistema de presupuestos automático","Sin captación de nuevos clientes digital","Sin reactivación de clientes sin visita en 12 meses"],
+    automatizaciones:[
+      {n:"Sistema de Recordatorios",d:"Detecta cuándo toca ITV, revisión anual, cambio de aceite o filtros según historial de cada vehículo. Manda WhatsApp personalizado."},
+      {n:"Bot de Citas y Presupuestos",d:"El cliente describe la avería por WhatsApp, recibe presupuesto orientativo y puede agendar cita directamente."},
+      {n:"Seguimiento Post-Reparación",d:"3 días después: WhatsApp automático preguntando si todo está bien. Refuerza confianza y detecta incidencias."},
+      {n:"Campaña de Reactivación Anual",d:"Clientes sin visita en 12 meses reciben oferta de revisión con descuento automáticamente."},
+      {n:"Solicitud de Reseña Google",d:"Post-servicio satisfactorio: WhatsApp automático pidiendo reseña en Google con enlace directo."}
+    ],
+    herramientas:["Make","WhatsApp Business API","Google Sheets","OpenAI","Calendly","Google Business API"],
+    packs:{
+      basic:{name:"Pack Taller Starter",items:["Recordatorio ITV y revisión anual","Bot básico de citas por WhatsApp","Solicitud de reseña post-servicio"],setup:"€600",mensual:"€150",roi:"20–30 revisiones extra/mes"},
+      pro:{name:"Pack Taller Pro",items:["Todo lo del Starter","Presupuesto automático por WhatsApp","Seguimiento post-reparación","Campaña de reactivación anual","Dashboard de clientes activos"],setup:"€1.400",mensual:"€280",roi:"€2.000–3.500/mes extra"},
+      premium:{name:"Pack Taller Full IA",items:["Todo lo del Pro","Agente de voz IA para llamadas","CRM de vehículos y clientes","Campañas estacionales","Integración con software de taller"],setup:"€2.800",mensual:"€450",roi:"€4.000–6.000/mes extra"}
+    },
+    oferta:"Convertimos tu base de clientes existente en ingresos recurrentes predecibles. Nuestro sistema recuerda automáticamente a cada cliente cuándo le toca revisión, ITV o cambio de aceite.",
+    roi:{dinero:"€1.500–4.000/mes",tiempo:"5–10h/mes",resultado:"25–40 clientes reactivados"},
+    prospeccion:"Google Maps 'taller mecánico [ciudad]'. Asociaciones de talleres. Distribuidores de recambios.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Tenéis sistema para recordar a los clientes cuándo les toca ITV, revisión o cambio de aceite?\n\nLo pregunto porque la mayoría de talleres tienen la base de datos ahí pero no la usan. Y esos clientes se van a otro taller o simplemente no hacen el mantenimiento.",note:"La pregunta es tan sencilla que casi siempre contestan.",timing:"Día 1 · Frío total"},
+      g2:{body:"Gracias por contestar.\n\nMira, estoy especializándome en automatización para talleres mecánicos y necesito 3 talleres piloto para demostrar resultados reales.\n\nPor eso lo ofrezco así de sencillo:\n→ Instalación gratis (precio normal €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema detecta qué cliente tiene la ITV en x semanas, qué aceite lleva meses sin cambiar, y les manda WhatsApp recordándoselo automáticamente\n\nAdemás incluyo sistema de reseñas: después de cada reparación el cliente recibe automáticamente el link de Google para dejar su opinión.\n\nEn 3 meses veis exactamente cuántos clientes habéis recuperado.\n\n¿Os cuento cómo funciona?",note:"Los datos concretos (ITV, aceite, semanas) dan credibilidad.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], entiendo que en el taller no para el trabajo.\n\nSolo dejo dicho que tengo 3 plazas de mi programa de lanzamiento para talleres — sistema de recordatorios automáticos, instalación gratis + €200/mes durante 3 meses.\n\nSi os interesa en algún momento, aquí estoy.\n\nBuen fin de semana 🔧",note:"Simple y directo.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo fue la reparación? Cuéntanoslo en Google",
+      emailBody:"Hola [Nombre],\n\nGracias por confiar en [Nombre del taller] para la reparación de tu vehículo.\n\nSi todo está yendo bien y el servicio te ha gustado, te agradecemos mucho si puedes dejarnos una opinión en Google. Nos ayuda a que más conductores de la zona nos encuentren.",
+      emailFirma:"[Nombre del taller] · [Dirección] · [Teléfono]",
+      emailNote:"Puedes añadir recordatorio del próximo mantenimiento en el mismo email.",
+      waBody:"Hola [Nombre] 🔧\n\n¿Cómo va el coche tras la reparación? Esperamos que todo perfecto.\n\nSi estás contento con el servicio, te agradecería mucho que dejaras una reseña en Google:\n\n👉 [LINK GOOGLE]\n\n¡Gracias y que ruede bien!",
+      waNote:"La pregunta '¿cómo va el coche?' detecta problemas antes de que pongan reseña negativa.",
+      reminderBody:"Hola [Nombre]! ¿Todo bien con el vehículo?\n\nTe mando el link de Google por si tienes un momento:\n\n👉 [LINK GOOGLE]\n\n¡Sin prisa y gracias!",
+      reminderNote:"Muy corto. Para talleres el cliente valora la brevedad."
+    }
+  },
+  {
+    id:7,icon:"💪",name:"Gimnasios",
+    sub:"Churn mensual = pérdida constante · Retención = ingresos recurrentes",
+    scores:{urgencia:7,pago:7,recurrencia:9,facilidad:8,escala:8},
+    dolores:["Socios que dejan de venir sin cancelar la cuota","Sin alerta de riesgo de abandono","Sin onboarding estructurado de nuevos socios","Sin campaña de captación en enero/septiembre"],
+    automatizaciones:[
+      {n:"Sistema Anti-Churn",d:"Detecta socios que llevan 10+ días sin entrar y activa secuencia de reactivación: motivación, oferta, llamada."},
+      {n:"Onboarding Automatizado",d:"Nuevo socio → recibe bienvenida, plan de entrenamiento básico, cita con monitor."},
+      {n:"Seguimiento de Progreso",d:"Check-in mensual automático por WhatsApp: ¿cómo vas? Genera engagement y reduce abandono."},
+      {n:"Campañas Estacionales",d:"Enero y septiembre: campaña automática a ex-socios y leads anteriores."},
+      {n:"Upsell de Servicios Premium",d:"Socios activos reciben oferta automática de entrenamiento personal o nutrición según su perfil."}
+    ],
+    herramientas:["Make","WhatsApp Business API","OpenAI","Mailchimp","Go High Level","Glofox"],
+    packs:{
+      basic:{name:"Pack Gym Starter",items:["Sistema anti-churn básico","Onboarding nuevo socio","Recordatorio de renovación de cuota"],setup:"€900",mensual:"€200",roi:"Retener 15–20 socios/mes"},
+      pro:{name:"Pack Gym Pro",items:["Todo lo del Starter","Seguimiento de progreso mensual","Campañas estacionales automatizadas","Upsell servicios premium","Dashboard de retención"],setup:"€2.200",mensual:"€380",roi:"€1.500–3.000/mes en retención"},
+      premium:{name:"Pack Gym Full IA",items:["Todo lo del Pro","Agente de voz IA para llamadas de bajas","CRM completo de socios","Programa de referidos automatizado"],setup:"€4.000",mensual:"€650",roi:"€3.000–6.000/mes recuperados"}
+    },
+    oferta:"Detenemos la fuga de socios de tu gimnasio antes de que pase. Nuestro sistema detecta quién está en riesgo de abandonar y actúa automáticamente.",
+    roi:{dinero:"€1.000–3.000/mes",tiempo:"8–12h/mes",resultado:"20–40 socios retenidos"},
+    prospeccion:"Google Maps 'gimnasio [ciudad]'. Instagram gimnasios locales. Franquicias de bajo coste.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Sabéis cuántos socios llevan más de 2 semanas sin venir al gimnasio pero siguen pagando la cuota?\n\nLo pregunto porque esos socios están a punto de darse de baja. Y la mayoría de gimnasios no lo saben hasta que llega el email de cancelación.",note:"El dolor del churn silencioso es muy real. La pregunta les obliga a pensar en un número concreto.",timing:"Día 1"},
+      g2:{body:"Gracias por responder.\n\nTe cuento el contexto: me estoy especializando en automatización para gimnasios y quiero 3 centros piloto.\n\nA esas 3 plazas:\n→ Instalación gratis (valor €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema detecta socios en riesgo de abandono y les manda automáticamente un mensaje de reactivación\n\nAdemás incluyo sistema de reseñas: socios satisfechos reciben automáticamente el link de Google para valorar el centro.\n\nEn 3 meses veis cuántos socios habéis retenido que antes se daban de baja.\n\n¿Hablamos 15 minutos?",note:"Si tienen 300 socios y retienen 15 más son €750 extra. Haz ese cálculo en la llamada.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], no os molesto más.\n\nQuería comentar que tengo 3 plazas de lanzamiento para gimnasios — sistema anti-churn de socios, instalación gratis + 3 meses a €200.\n\nSi en algún momento os interesa, aquí estoy.\n\n¡Mucho ánimo con el centro! 💪",note:"El emoji del gimnasio conecta con el sector.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo va el entreno? Cuéntanoslo en Google",
+      emailBody:"Hola [Nombre],\n\nGracias por ser parte de [Nombre del gimnasio]. Nos encanta verte progresar.\n\nSi estás contento/a con el centro y el equipo, nos haría mucha ilusión que lo contaras en Google. Cada opinión nos ayuda a mejorar.",
+      emailFirma:"El equipo de [Nombre del gimnasio] 💪",
+      emailNote:"Pide la reseña al tercer o cuarto mes de membresía, cuando el socio ya ha visto resultados.",
+      waBody:"Hola [Nombre]! 💪\n\n¿Cómo vas con los entrenamientos? Esperamos que estés notando resultados.\n\nSi estás contento con el gimnasio, ¿nos dejarías una reseña en Google? Nos ayuda mucho:\n\n👉 [LINK GOOGLE]\n\n¡Sigue así!",
+      waNote:"Menciona 'los entrenamientos' y 'los resultados'. Conecta con su motivación real.",
+      reminderBody:"Hola [Nombre]! Sigo tus progresos y se nota el esfuerzo 💪\n\nTe mando el link de Google por si tienes un momento:\n\n👉 [LINK GOOGLE]\n\n¡Sin presión y sigue entrenando fuerte!",
+      reminderNote:"Si tienes app o sabes asistencia, puedes personalizar más ('llevas 12 sesiones este mes')."
+    }
+  },
+  {
+    id:8,icon:"✂️",name:"Peluquerías y Barberías",
+    sub:"Masivo · Alta recurrencia · Muy fácil de vender",
+    scores:{urgencia:7,pago:6,recurrencia:9,facilidad:9,escala:9},
+    dolores:["Reservas gestionadas 100% manual por WhatsApp","No-shows frecuentes sin penalización","Sin recordatorio de próxima visita según ciclo","El dueño gestiona citas mientras corta pelo"],
+    automatizaciones:[
+      {n:"Bot de Reservas WhatsApp",d:"El cliente escribe en WhatsApp y el bot muestra disponibilidad, servicio y precio. Confirma sin intervención humana."},
+      {n:"Recordatorio de Próxima Visita",d:"Según tipo de corte: barba (3 sem), corte (4–6 sem), tinte (8 sem). WhatsApp automático."},
+      {n:"Anti No-Show",d:"Recordatorio 24h + 2h antes con confirmación. Si cancela → lista de espera automática."},
+      {n:"Captación Instagram",d:"DMs de Instagram respondidos automáticamente con disponibilidad y enlace de reserva."}
+    ],
+    herramientas:["Make","WhatsApp Business API","Google Calendar","OpenAI","Fresha","Treatwell"],
+    packs:{
+      basic:{name:"Pack Barbería Starter",items:["Bot reservas WhatsApp","Recordatorio 24h antes","Confirmación automática"],setup:"€500",mensual:"€120",roi:"Eliminar 70% no-shows"},
+      pro:{name:"Pack Barbería Pro",items:["Todo lo del Starter","Recordatorio por ciclo de corte","Captación Instagram DMs","Solicitud de reseña Google","Lista de espera automática"],setup:"€1.200",mensual:"€220",roi:"€600–1.200/mes extra"},
+      premium:{name:"Pack Barbería Full",items:["Todo lo del Pro","CRM con historial de servicios","Campañas de reactivación","Programa de referidos","Integración Fresha/Treatwell"],setup:"€2.200",mensual:"€350",roi:"€1.500–2.500/mes extra"}
+    },
+    oferta:"Gestionamos todas tus reservas automáticamente para que puedas centrarte en cortar bien. Sin no-shows, sin WhatsApps interminables, sin clientes que se olvidan de volver.",
+    roi:{dinero:"€500–1.500/mes",tiempo:"5–8h/semana",resultado:"10–20 visitas extra"},
+    prospeccion:"Instagram: barberías con +1.000 seguidores pero sin enlace de reserva en bio. Google Maps.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Cuánto tiempo al día tardáis en gestionar las reservas por WhatsApp?\n\nLo pregunto porque la mayoría de peluquerías y barberías pierden 1–2 horas al día en esto. Tiempo que podría ir a cortar más clientes o simplemente descansar.",note:"El tiempo perdido en WhatsApp es el dolor número uno para este perfil.",timing:"Día 1"},
+      g2:{body:"Gracias por contestar.\n\nTe cuento: me estoy especializando en automatización para peluquerías y barberías y necesito 3 negocios reales.\n\nPor eso ofrezco esto a esas 3 plazas:\n→ Instalación gratis (normalmente €1.000)\n→ Solo €200/mes durante 3 meses\n→ Sistema que gestiona todas las reservas por WhatsApp automáticamente y manda recordatorio antes de cada cita\n\nAdemás incluyo sistema de reseñas automático: después de cada corte el cliente recibe el link de Google. En 30 días veis el rating subir.\n\n¿Os lo enseño en 15 minutos?",note:"Para barberías 'no toquéis el móvil' es el beneficio más poderoso.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre] ✂️\n\nEntiendo que cuando estáis con clientes no hay tiempo para nada más.\n\nSolo dejo dicho que tengo 3 plazas de lanzamiento para peluquerías y barberías — gestión automática de reservas, instalación gratis + €200/mes durante 3 meses.\n\nSi en algún momento os interesa, aquí estoy.\n\n¡Que vayan bien los cortes!",note:"El cierre tiene que ser breve.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Qué tal el corte? Cuéntanoslo en Google",
+      emailBody:"Hola [Nombre],\n\nGracias por venir hoy a [Nombre de la barbería].\n\nSi el corte te ha gustado, nos haría mucha ilusión que lo compartieras en Google. Nos ayuda a que más personas de la zona nos conozcan.",
+      emailFirma:"[Nombre de la barbería] · [Dirección] · Instagram: @[usuario]",
+      emailNote:"Para barberías incluir el Instagram en la firma es natural.",
+      waBody:"Hola [Nombre]! ✂️\n\n¿Qué tal el corte? Esperamos que estés contento.\n\nSi te ha gustado, ¿nos dejas una reseña en Google? Nos ayuda mucho 🙏\n\n👉 [LINK GOOGLE]\n\n¡Hasta la próxima!",
+      waNote:"Ultra corto. Los clientes de barbería valoran la brevedad.",
+      reminderBody:"Hola [Nombre]! Cómo llevas el corte 😄\n\nTe paso el link de Google por si te apetece dejarnos tu opinión:\n\n👉 [LINK GOOGLE]\n\n¡Gracias y nos vemos pronto!",
+      reminderNote:"El humor ligero funciona muy bien con la clientela de barbería."
+    }
+  },
+  {
+    id:9,icon:"✨",name:"Clínicas de Estética Médica",
+    sub:"Ticket muy alto · Leads cualificados sin seguimiento · Alta competencia",
+    scores:{urgencia:8,pago:9,recurrencia:8,facilidad:7,escala:8},
+    dolores:["Leads que piden información y desaparecen","Consultas gratuitas con baja conversión","Sin nurturing de leads que no están listos","Sin upsell automatizado entre tratamientos"],
+    automatizaciones:[
+      {n:"Secuencia Post-Consulta",d:"Tras la consulta gratuita: secuencia de 7 días con info del tratamiento, testimonios y oferta final."},
+      {n:"Bot de Cualificación Pre-Consulta",d:"Antes de la consulta gratuita, el bot cualifica: qué tratamiento busca, presupuesto, expectativas."},
+      {n:"Nurturing de Leads Fríos",d:"Leads que no convirtieron entran en secuencia de 30–60 días con contenido educativo y ofertas temporales."},
+      {n:"Upsell Entre Tratamientos",d:"Después del primer tratamiento, IA detecta complementarios y envía oferta personalizada."},
+      {n:"Gestión de Reseñas IA",d:"Post-tratamiento satisfactorio → solicitud automática de reseña en Google."}
+    ],
+    herramientas:["Go High Level","Make","OpenAI","WhatsApp Business API","ActiveCampaign","Calendly"],
+    packs:{
+      basic:{name:"Pack Estética Starter",items:["Bot cualificación pre-consulta","Recordatorio de consulta","Seguimiento básico post-consulta","Solicitud de reseña"],setup:"€1.200",mensual:"€280",roi:"3–5 tratamientos extra/mes"},
+      pro:{name:"Pack Estética Pro",items:["Todo lo del Starter","Secuencia completa post-consulta (7 días)","Nurturing leads fríos (30 días)","Upsell entre tratamientos","CRM con pipeline de ventas"],setup:"€3.000",mensual:"€550",roi:"€5.000–10.000/mes extra"},
+      premium:{name:"Pack Estética Full IA",items:["Todo lo del Pro","Agente de voz IA para llamadas","Integración Meta Ads → CRM","Campaña de referidos automatizada","Análisis de conversión mensual"],setup:"€5.500",mensual:"€900",roi:"€10.000–20.000/mes extra"}
+    },
+    oferta:"Convertimos vuestra lista de leads fríos y consultas gratuitas que no convirtieron en pacientes reales.",
+    roi:{dinero:"€5.000–15.000/mes",tiempo:"10–15h/mes",resultado:"5–10 tratamientos extra"},
+    prospeccion:"Instagram: clínicas con anuncios activos de consulta gratuita. Google 'medicina estética [ciudad]'.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\nUna pregunta rápida: de las personas que os piden información por Instagram o web, ¿qué porcentaje acaba reservando un tratamiento?\n\nLo pregunto porque en medicina estética hay una fuga enorme entre el interés inicial y la reserva. Y casi siempre es por falta de seguimiento en el momento clave.",note:"No saben el porcentaje exacto, pero saben que es bajo.",timing:"Día 1"},
+      g2:{body:"Gracias por responder.\n\nTe explico el contexto: me estoy especializando en automatización para clínicas de estética y quiero 3 clínicas piloto.\n\nA esas 3 plazas:\n→ Instalación gratis (precio normal €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema hace seguimiento automático a todos los leads que piden info: secuencia de mensajes con info del tratamiento y oferta final\n\nAdemás incluyo sistema de reseñas: después de cada tratamiento satisfactorio el paciente recibe el link de Google automáticamente.\n\nEn 3 meses veis cuántos leads que antes se perdían se han convertido en pacientes.\n\n¿Os cuento cómo funciona?",note:"El ROI es muy fácil de calcular. 2 tratamientos extra a €400 = €800 extra.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], entiendo que estáis a tope.\n\nSolo dejo dicho que tengo 3 plazas de lanzamiento para clínicas de estética — sistema de seguimiento de leads, instalación gratis + 3 meses a €200.\n\nSi en algún momento os interesa, aquí estoy.\n\nQue vaya muy bien la clínica ✨",note:"Cierre limpio.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo estás tras el tratamiento? Tu opinión nos importa",
+      emailBody:"Hola [Nombre],\n\nGracias por confiar en [Nombre de la clínica] para tu tratamiento. Esperamos que los resultados estén siendo los que esperabas.\n\nSi tu experiencia ha sido positiva, te agradecemos mucho que la compartas en Google. Ayuda a otras personas a encontrar una clínica de confianza.",
+      emailFirma:"El equipo médico de [Nombre de la clínica]\n[Teléfono] · [Web]",
+      emailNote:"Para medicina estética el tono tiene que ser formal. Sin exclamaciones en el email.",
+      waBody:"Hola [Nombre],\n\nEsperamos que estés notando los resultados del tratamiento. Si todo va bien, te agradecería mucho que dejaras tu opinión en Google:\n\n👉 [LINK GOOGLE]\n\nSon solo 30 segundos. Gracias de antemano.",
+      waNote:"Tono más formal que otros nichos. Los pacientes de estética son sensibles a la privacidad.",
+      reminderBody:"Hola [Nombre],\n\nLa semana pasada te envié el link de Google. Te lo paso de nuevo por si no lo habías visto:\n\n👉 [LINK GOOGLE]\n\n¡Sin compromiso y espero que todo vaya muy bien!",
+      reminderNote:"Un solo recordatorio. Este perfil valora mucho el respeto a su privacidad."
+    }
+  },
+  {
+    id:10,icon:"🐾",name:"Veterinarias",
+    sub:"Recurrencia brutal · Dueños muy comprometidos · Dolor fácil de entender",
+    scores:{urgencia:7,pago:7,recurrencia:9,facilidad:9,escala:8},
+    dolores:["Sin recordatorio de vacunas y desparasitaciones por mascota","Sin seguimiento post-cirugía","Sin campaña estacional de antiparasitarios","Sin respuesta rápida a urgencias"],
+    automatizaciones:[
+      {n:"Recordatorio Personalizado por Mascota",d:"Vacuna, desparasitación trimestral, revisión anual → WhatsApp automático con nombre de la mascota."},
+      {n:"Bot Triaje de Urgencias",d:"El dueño describe síntomas, la IA evalúa urgencia: real → llama ahora, no urgente → cita normal."},
+      {n:"Campañas Estacionales",d:"Primavera: antiparasitarios. Verano: hidratación y viajes. Automáticas y personalizadas."},
+      {n:"Seguimiento Post-Cirugía",d:"Tras operación: WhatsApp diario los primeros 3 días con instrucciones y señales de alarma."}
+    ],
+    herramientas:["Make","WhatsApp Business API","OpenAI","Google Sheets","Airtable","Mailchimp"],
+    packs:{
+      basic:{name:"Pack Veterinaria Starter",items:["Recordatorio vacunas y desparasitaciones","Bot básico de citas","Recordatorio de revisión anual"],setup:"€700",mensual:"€170",roi:"30–40 recordatorios convertidos/mes"},
+      pro:{name:"Pack Veterinaria Pro",items:["Todo lo del Starter","Campañas estacionales","Bot triaje de urgencias","Seguimiento post-cirugía","Solicitud de reseña Google"],setup:"€1.600",mensual:"€300",roi:"€1.500–2.500/mes extra"},
+      premium:{name:"Pack Veterinaria Full IA",items:["Todo lo del Pro","CRM completo de mascotas y dueños","Agente de voz IA urgencias fuera horario","Integración con software veterinario","Newsletter mensual para dueños"],setup:"€3.200",mensual:"€520",roi:"€3.000–5.000/mes extra"}
+    },
+    oferta:"Nunca más un dueño que se olvida de vacunar a su mascota. Nuestro sistema recuerda automáticamente con el nombre de su animal y el cariño que merecen.",
+    roi:{dinero:"€1.500–3.500/mes",tiempo:"8–12h/mes",resultado:"30–50 consultas extra"},
+    prospeccion:"Google Maps 'veterinario [ciudad]'. Colegios de Veterinarios por CCAA. Instagram clínicas veterinarias.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Tenéis sistema para recordar a los dueños cuándo le toca vacuna o desparasitación a cada mascota?\n\nLo pregunto porque la mayoría de clínicas veterinarias tienen esa información en la ficha pero no la usan. Y esos dueños se olvidan o van a otro veterinario más cerca.",note:"La pregunta es tan obvia que casi todos responden.",timing:"Día 1"},
+      g2:{body:"Muchas gracias por la respuesta.\n\nTe cuento: me estoy especializando en automatización IA para clínicas veterinarias y quiero 3 clínicas reales como casos de éxito.\n\nPor eso ofrezco esto a esas 3 plazas:\n→ Instalación gratis (valor €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema manda recordatorios personalizados a cada dueño cuando se acerca la fecha de vacuna o revisión — con el nombre del animal\n\nAdemás incluyo sistema de reseñas: después de cada visita satisfactoria el dueño recibe el link de Google. En 30 días veis el rating subir.\n\n¿Os lo enseño en 15 minutos?",note:"'Con el nombre del animal' hace que el mensaje parezca personal.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], entiendo que en la clínica no paráis.\n\nSolo quería dejar dicho que me quedan 3 plazas de lanzamiento para veterinarias — sistema de recordatorios automáticos, instalación gratis + 3 meses a €200.\n\nSi en algún momento os interesa, aquí estoy.\n\nQue vayan bien los pacientes peludos 🐾",note:"El cierre con humor del sector conecta bien con veterinarios.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo está [Nombre de la mascota]? Cuéntanoslo en Google",
+      emailBody:"Hola [Nombre],\n\nGracias por traer a [Nombre de la mascota] a la clínica. Ha sido un placer cuidarle.\n\nSi estáis contentos con la atención que recibió, nos encantaría que lo compartierais en Google. Ayuda a otros dueños a encontrar una clínica de confianza.",
+      emailFirma:"El equipo de [Nombre de la clínica veterinaria] 🐾",
+      emailNote:"Usar el nombre de la mascota en el asunto es el truco más poderoso para veterinarias.",
+      waBody:"Hola [Nombre]! 🐾\n\n¿Cómo está [Nombre de la mascota] después de la visita? Esperamos que todo perfecto.\n\nSi estáis contentos con la atención, ¿nos dejáis una reseña en Google?\n\n👉 [LINK GOOGLE]\n\n¡Cuidadle mucho! 🐶🐱",
+      waNote:"El nombre de la mascota hace el mensaje personal aunque sea automático.",
+      reminderBody:"Hola [Nombre]! ¿Cómo sigue [Nombre de la mascota]? 🐾\n\nTe mando el link de Google por si tienes un momento:\n\n👉 [LINK GOOGLE]\n\n¡Sin prisa y que esté muy bien!",
+      reminderNote:"La pregunta por la mascota siempre genera respuesta. Abre la conversación."
+    }
+  },
+  {
+    id:11,icon:"📚",name:"Academias y Formación",
+    sub:"Leads con alta intención · Sin seguimiento = matrículas perdidas",
+    scores:{urgencia:7,pago:8,recurrencia:8,facilidad:8,escala:8},
+    dolores:["Leads que preguntan y no reciben respuesta en 30 min → van a otra academia","Sin nurturing automático de interesados","Proceso de matriculación 100% manual","Sin detección de alumnos en riesgo de abandono"],
+    automatizaciones:[
+      {n:"Respuesta Instantánea a Leads",d:"Lead entra por web, Instagram o WhatsApp → respuesta automática en menos de 60 segundos."},
+      {n:"Nurturing de Matrículas",d:"Secuencia de 10 días: testimonios, info del curso, respuestas a objeciones, oferta de matrícula."},
+      {n:"Proceso de Matriculación Digital",d:"Desde el interés hasta el pago: formulario → contrato digital → cobro → acceso al aula, todo automatizado."},
+      {n:"Sistema Anti-Abandono",d:"Detecta alumnos con baja asistencia o sin acceso al aula y activa secuencia de retención."}
+    ],
+    herramientas:["Go High Level","Make","OpenAI","ActiveCampaign","WhatsApp Business API","Stripe"],
+    packs:{
+      basic:{name:"Pack Academia Starter",items:["Respuesta automática a leads","Nurturing básica (5 mensajes)","Recordatorio de inicio de curso"],setup:"€900",mensual:"€200",roi:"5–8 matrículas extra/mes"},
+      pro:{name:"Pack Academia Pro",items:["Todo lo del Starter","Nurturing completo 10 días","Proceso de matriculación digital","Onboarding automatizado","Sistema anti-abandono"],setup:"€2.500",mensual:"€450",roi:"€2.000–5.000/mes extra"},
+      premium:{name:"Pack Academia Full IA",items:["Todo lo del Pro","Agente de voz IA para consultas","CRM completo de alumnos","Campaña de reactivación ex-alumnos","Integración con LMS"],setup:"€4.500",mensual:"€700",roi:"€5.000–10.000/mes extra"}
+    },
+    oferta:"Respondemos a cada interesado en menos de 60 segundos y los acompañamos hasta la matrícula automáticamente.",
+    roi:{dinero:"€2.000–5.000/mes",tiempo:"15–20h/mes",resultado:"10–20 matrículas extra"},
+    prospeccion:"Google 'academia [temática] [ciudad]'. Facebook Ads de academias. LinkedIn directores de formación.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\nUna pregunta: cuando alguien pregunta por un curso y no recibe respuesta en los primeros 30 minutos, ¿sabéis qué hace?\n\nSe va a otra academia. El 70% de leads eligen el primero que les responde, no el mejor.",note:"Empieza con la pregunta retórica. Les das la respuesta tú. Impacta.",timing:"Día 1"},
+      g2:{body:"Gracias por escribirme.\n\nTe cuento: me estoy especializando en automatización para academias y quiero 3 centros reales como casos de éxito.\n\nA esas 3 plazas:\n→ Instalación gratis (normalmente €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema responde a cada interesado en menos de 60 segundos a cualquier hora y hace seguimiento durante 10 días hasta que se matricula\n\nAdemás incluyo sistema de reseñas: alumnos satisfechos reciben automáticamente el link de Google para valorar la academia.\n\nEn 3 meses veis cuántas matrículas extra habéis ganado.\n\n¿Hablamos esta semana?",note:"El '60 segundos a cualquier hora' es el diferencial. Las academias reciben leads fuera de horario.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], entiendo que estáis a tope con el curso.\n\nSolo dejo dicho que tengo 3 plazas de lanzamiento para academias — respuesta automática a leads + seguimiento hasta la matrícula, instalación gratis + 3 meses a €200.\n\nSi os interesa, aquí estoy.\n\n¡Mucho éxito! 📚",note:"Corto y directo.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo va el curso? Tu opinión nos ayuda a mejorar",
+      emailBody:"Hola [Nombre],\n\nGracias por confiar en [Nombre de la academia] para tu formación. Esperamos que el curso esté cumpliendo tus expectativas.\n\nSi estás contento/a con la calidad de las clases, te agradecemos mucho que lo compartas en Google.",
+      emailFirma:"El equipo de [Nombre de la academia]\n[Web] · [Teléfono]",
+      emailNote:"Pide la reseña al finalizar el primer módulo, cuando el alumno ya ha visto calidad.",
+      waBody:"Hola [Nombre]! 📚\n\n¿Cómo llevas el curso? Esperamos que todo te esté pareciendo útil.\n\nSi la experiencia está siendo buena, ¿nos dejarías una reseña en Google?\n\n👉 [LINK GOOGLE]\n\n¡Mucho ánimo con el aprendizaje!",
+      waNote:"Preguntad por el curso antes del link. Si responde con dudas, tenéis un punto de retención.",
+      reminderBody:"Hola [Nombre]! ¿Todo bien con el curso?\n\nTe mando el link de Google por si tienes un momento:\n\n👉 [LINK GOOGLE]\n\n¡Sin prisa y sigue así!",
+      reminderNote:"Corto y motivador."
+    }
+  },
+  {
+    id:12,icon:"🏨",name:"Hoteles y Alojamientos",
+    sub:"Ticket alto · Dependencia de Booking · Upsell natural",
+    scores:{urgencia:7,pago:8,recurrencia:7,facilidad:6,escala:7},
+    dolores:["Sin upsell de servicios durante la estancia","Check-in/out manual y lento","Sin seguimiento post-estancia","Sin captación de reservas directas (dependen de Booking)"],
+    automatizaciones:[
+      {n:"Agente de Voz IA Recepción",d:"Atiende llamadas entrantes: reservas, consultas, servicios adicionales. 24/7 en el idioma del huésped."},
+      {n:"Bot Bienvenida y Upsell",d:"WhatsApp al huésped 24h antes del check-in con info de llegada + oferta de upgrade, desayuno o spa."},
+      {n:"Captación de Reservas Directas",d:"Email y WhatsApp a clientes anteriores con ofertas de reserva directa (sin comisión de Booking)."},
+      {n:"Secuencia Post-Estancia",d:"Check-out → solicitud de reseña → oferta de próxima estancia → newsletter de ofertas."}
+    ],
+    herramientas:["Retell AI","Make","OpenAI","WhatsApp Business API","Mailchimp","Mews PMS"],
+    packs:{
+      basic:{name:"Pack Hotel Starter",items:["Bot bienvenida pre check-in","Solicitud de reseña post-estancia","Respuesta automática reseñas Google/TripAdvisor"],setup:"€1.200",mensual:"€250",roi:"+15% reseñas positivas"},
+      pro:{name:"Pack Hotel Pro",items:["Todo lo del Starter","Upsell de servicios pre-llegada","Bot atención durante estancia","Captación de reservas directas"],setup:"€2.800",mensual:"€480",roi:"€2.000–5.000/mes en upsell"},
+      premium:{name:"Pack Hotel Full IA",items:["Todo lo del Pro","Agente de voz IA recepción 24/7","CRM de huéspedes","Comunicación multiidioma","Integración con PMS"],setup:"€6.000",mensual:"€1.100",roi:"€5.000–15.000/mes extra"}
+    },
+    oferta:"Hacemos que cada huésped sienta que tiene un conserje personal 24/7 mientras el hotel incrementa ingresos y reduce dependencia de Booking.",
+    roi:{dinero:"€3.000–10.000/mes",tiempo:"15–20h/mes",resultado:"+20% reservas directas"},
+    prospeccion:"Booking/TripAdvisor: hoteles con buenas reseñas pero sin contacto directo visible. Google 'hotel boutique [ciudad]'.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Qué porcentaje de vuestras reservas llegan por Booking o Airbnb vs directas?\n\nLo pregunto porque cada reserva por OTA os cuesta entre un 15 y un 20% de comisión. Para un hotel mediano eso son miles de euros al mes que se van en comisiones.",note:"El dolor de la comisión de Booking es universal en el sector.",timing:"Día 1"},
+      g2:{body:"Gracias por la respuesta.\n\nTe explico: me estoy especializando en automatización para hoteles y quiero 3 establecimientos como casos de éxito.\n\nA esas 3 plazas:\n→ Instalación gratis (valor €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema automatiza el contacto con huéspedes anteriores para que reserven directo la próxima vez, y hace upsell automático antes de la llegada\n\nAdemás incluyo sistema de reseñas automático: después del check-out el huésped recibe solicitud de reseña en Google y TripAdvisor automáticamente.\n\n¿Hablamos 15 minutos?",note:"Para hoteles pequeños el upsell es lo que más les llama.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], sé que en hostelería el día a día no para.\n\nSolo dejo dicho: 3 plazas de lanzamiento para hoteles — instalación gratis + 3 meses a €200.\n\nSi os interesa, aquí estoy.\n\nQue vayan llenas las habitaciones 🏨",note:"Cierre con contexto del sector.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo fue vuestra estancia en [Nombre del hotel]?",
+      emailBody:"Hola [Nombre],\n\nGracias por elegirnos para vuestra estancia. Ha sido un placer teneros en [Nombre del hotel].\n\nSi la experiencia os gustó, nos haría mucho bien que la compartierais en Google o TripAdvisor.",
+      emailFirma:"[Nombre del hotel] · [Dirección] · [Web]",
+      emailNote:"Puedes incluir dos links: Google y TripAdvisor. Más opciones = más reseñas totales.",
+      waBody:"Hola [Nombre]! 🏨\n\nEsperamos que la estancia haya sido perfecta.\n\nSi os gustó el hotel, ¿nos dejáis una reseña en Google?\n\n👉 [LINK GOOGLE]\n\n¡Hasta la próxima visita!",
+      waNote:"Para hoteles el WhatsApp se envía al hacer el check-out o máximo 2h después.",
+      reminderBody:"Hola [Nombre]! Espero que hayáis llegado bien a casa.\n\nTe paso el link de Google por si tienes un momento:\n\n👉 [LINK GOOGLE]\n\n¡Fue un placer teneros! Hasta pronto.",
+      reminderNote:"El recordatorio del hotel puede ir a los 3–4 días del check-out."
+    }
+  },
+  {
+    id:13,icon:"🛒",name:"E-commerce",
+    sub:"Escala infinita · ROI matemáticamente demostrable · Sector enorme",
+    scores:{urgencia:8,pago:8,recurrencia:9,facilidad:8,escala:9},
+    dolores:["70–80% de carritos abandonados sin recuperación","Sin email/WhatsApp post-compra para retención","Sin segmentación de clientes","Sin upsell/cross-sell automatizado"],
+    automatizaciones:[
+      {n:"Recuperación de Carrito Abandonado",d:"Secuencia de 3 mensajes: email a los 30min, WhatsApp a las 3h, email con oferta a las 24h."},
+      {n:"Email Post-Compra",d:"Confirmación → review del producto a los 7 días → upsell complementario a los 14 días."},
+      {n:"Segmentación Automática",d:"Clientes clasificados por frecuencia, valor y tipo de producto. Campañas hyper-personalizadas."},
+      {n:"Reactivación de Clientes Inactivos",d:"Cliente sin compra en 60 días → secuencia de reactivación con oferta basada en historial."}
+    ],
+    herramientas:["Klaviyo","Make","Shopify","OpenAI","WhatsApp Business API","Omnisend"],
+    packs:{
+      basic:{name:"Pack Ecom Starter",items:["Recuperación carrito abandonado (email)","Email post-compra básico","Solicitud de reseña automática"],setup:"€800",mensual:"€200",roi:"Recuperar 8–10% carritos"},
+      pro:{name:"Pack Ecom Pro",items:["Todo lo del Starter","Recuperación carrito WhatsApp+email","Segmentación automática","Campaña de reactivación","Programa de puntos básico"],setup:"€2.000",mensual:"€400",roi:"€1.500–4.000/mes extra"},
+      premium:{name:"Pack Ecom Full IA",items:["Todo lo del Pro","Upsell/cross-sell personalizado por IA","Bot de atención al cliente IA 24/7","Integración con Meta Ads","Análisis predictivo de churn"],setup:"€4.000",mensual:"€700",roi:"€5.000–12.000/mes extra"}
+    },
+    oferta:"Recuperamos el dinero que tu tienda está dejando ir: carritos abandonados, clientes que no vuelven y oportunidades de upsell perdidas. Todo automáticamente.",
+    roi:{dinero:"€2.000–8.000/mes",tiempo:"10–15h/mes",resultado:"+20–30% clientes recurrentes"},
+    prospeccion:"Tiendas Shopify con +1.000 seguidores en Instagram. Grupos de ecommerce en Facebook y LinkedIn.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\nUna pregunta directa: ¿cuánto dinero dejáis sobre la mesa cada mes en carritos abandonados?\n\nEl 70% de carritos en cualquier tienda online se abandona sin comprar. Para una tienda con €20.000/mes en ventas, son €14.000 en intención de compra que se pierde.",note:"Hacerles calcular SU número es lo que realmente impacta.",timing:"Día 1"},
+      g2:{body:"Gracias por responder.\n\nTe cuento: me estoy especializando en automatización para tiendas online y quiero 3 tiendas reales para demostrar resultados.\n\nA esas 3 plazas:\n→ Instalación gratis (precio normal €1.000)\n→ Solo €200/mes durante 3 meses\n→ Sistema de recuperación de carrito por email + WhatsApp y campaña de reactivación de clientes inactivos\n\nAdemás incluyo sistema de reseñas: después de cada compra satisfactoria el cliente recibe el link de Google automáticamente.\n\nEn 3 meses veis en datos reales cuánto dinero habéis recuperado.\n\n¿Hablamos?",note:"El ROI aquí es el más fácil de calcular. Hazlo con ellos en la llamada.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], entiendo que con la tienda el día a día es intenso.\n\nSolo dejo dicho: 3 plazas de lanzamiento para ecommerce — recuperación de carritos + retención, instalación gratis + 3 meses a €200/mes.\n\nSi os interesa, aquí estoy.\n\nQue vayan bien las ventas 🛒",note:"Directo al cierre.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Qué te parece [Nombre del producto]? Cuéntanoslo",
+      emailBody:"Hola [Nombre],\n\nTu pedido llegó hace unos días. Esperamos que estés disfrutándolo.\n\nSi estás contento/a con la compra, nos encantaría que dejaras tu opinión en Google.",
+      emailFirma:"[Nombre de la tienda] · [Web] · [Email de atención]",
+      emailNote:"El trigger es la entrega del pedido, no la compra.",
+      waBody:"Hola [Nombre]! 🛒\n\n¿Ha llegado bien tu pedido y estás contento con el producto?\n\nSi la experiencia de compra te ha gustado, ¿nos dejarías una reseña en Google?\n\n👉 [LINK GOOGLE]\n\n¡Gracias por confiar en nosotros!",
+      waNote:"Preguntar si el pedido llegó bien detecta problemas antes de la reseña pública.",
+      reminderBody:"Hola [Nombre]! Espero que todo esté perfecto con tu pedido.\n\nTe mando el link de Google por si tienes un momento:\n\n👉 [LINK GOOGLE]\n\n¡Gracias y que lo disfrutes!",
+      reminderNote:"El recordatorio va a los 10–14 días de la entrega. Ya han usado el producto."
+    }
+  },
+  {
+    id:14,icon:"⚖️",name:"Abogados y Asesorías",
+    sub:"Sector conservador · Ticket alto · Captación digital casi nula",
+    scores:{urgencia:7,pago:8,recurrencia:7,facilidad:6,escala:7},
+    dolores:["Sin presencia digital ni captación online","Consultas iniciales sin cualificación previa","Sin seguimiento a leads que piden presupuesto","Sin automatización de documentación básica"],
+    automatizaciones:[
+      {n:"Bot de Cualificación Inicial",d:"Web o WhatsApp → bot pregunta área legal, urgencia, presupuesto. Filtra casos no rentables antes de la consulta."},
+      {n:"Onboarding Digital",d:"Nuevo cliente → firma electrónica, recogida de documentación, acceso a portal. Sin reunión previa."},
+      {n:"Recordatorio de Plazos",d:"Sistema que alerta al abogado y al cliente de plazos legales y renovaciones de contratos."},
+      {n:"Generación de Documentos Básicos",d:"IA genera borradores de contratos y documentos estándar basándose en los datos del caso."}
+    ],
+    herramientas:["Make","OpenAI","DocuSign","WhatsApp Business API","Go High Level","Notion","Calendly"],
+    packs:{
+      basic:{name:"Pack Legal Starter",items:["Bot de cualificación inicial","Recordatorio de consulta","Seguimiento básico post-consulta"],setup:"€1.000",mensual:"€220",roi:"2–3 clientes extra/mes"},
+      pro:{name:"Pack Legal Pro",items:["Todo lo del Starter","Onboarding digital con firma electrónica","Recordatorio de plazos legales","CRM de casos básico"],setup:"€2.500",mensual:"€430",roi:"€3.000–6.000/mes extra"},
+      premium:{name:"Pack Legal Full IA",items:["Todo lo del Pro","Agente de voz IA para llamadas","Generación de documentos con IA","Portal del cliente automatizado"],setup:"€5.000",mensual:"€850",roi:"€8.000–15.000/mes extra"}
+    },
+    oferta:"Digitalizamos la captación y el onboarding de vuestro despacho para que no perdáis ni un cliente potencial y el tiempo de los abogados vaya a casos, no a burocracia.",
+    roi:{dinero:"€3.000–8.000/mes",tiempo:"20–30h/mes",resultado:"3–6 clientes extra"},
+    prospeccion:"Colegios de Abogados por provincia. LinkedIn abogados autónomos. Google 'abogado [especialidad] [ciudad]'.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Cuánto tarda vuestro despacho en responder cuando alguien pide información por web o WhatsApp?\n\nLo pregunto porque el 65% de las personas que buscan abogado en Google eligen al primero que les responde. No el mejor, el primero.",note:"Los abogados no suelen pensar en 'velocidad de respuesta'. Esta pregunta les abre los ojos.",timing:"Día 1"},
+      g2:{body:"Gracias por responder.\n\nTe explico: estoy especializándome en automatización para despachos de abogados y quiero 3 despachos piloto.\n\nPor eso ofrezco a esas 3 plazas:\n→ Instalación gratis (valor €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema responde automáticamente a cualquier consulta, cualifica el caso y agenda una llamada con el abogado\n\nAdemás incluyo sistema de reseñas: clientes satisfechos reciben automáticamente el link de Google para valorar el despacho.\n\nVosotros solo habláis con los casos que ya están listos para contrataros.\n\n¿Hablamos 15 minutos?",note:"'Solo habláis con los que están listos' es muy poderoso. Su tiempo es su producto.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], entiendo que estáis con los casos al máximo.\n\nSolo dejo dicho: 3 plazas de lanzamiento para despachos — sistema de respuesta y cualificación, instalación gratis + 3 meses a €200.\n\nSi en algún momento os interesa, aquí estoy.\n\nQue vayan bien los casos ⚖️",note:"Breve y sin presión.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo fue vuestra experiencia con el despacho?",
+      emailBody:"Hola [Nombre],\n\nGracias por confiar en [Nombre del despacho]. Ha sido un placer acompañaros en este proceso.\n\nSi la experiencia ha sido positiva, os agradecemos mucho que la compartáis en Google.",
+      emailFirma:"[Nombre del despacho]\n[Dirección] · [Teléfono] · [Web]",
+      emailNote:"Para abogados el tono tiene que ser formal. Sin emojis en el email.",
+      waBody:"Hola [Nombre],\n\nEsperamos que todo haya quedado resuelto satisfactoriamente. Si la experiencia con el despacho ha sido buena, le agradecería mucho que nos dejara su opinión en Google:\n\n👉 [LINK GOOGLE]\n\nGracias de antemano.",
+      waNote:"Tono formal. Para abogados incluso el WhatsApp debe ser respetuoso.",
+      reminderBody:"Hola [Nombre],\n\nLa semana pasada le envié el link de Google. Se lo paso de nuevo:\n\n👉 [LINK GOOGLE]\n\nGracias y que todo vaya bien.",
+      reminderNote:"Un solo recordatorio, tono muy formal."
+    }
+  },
+  {
+    id:15,icon:"🧠",name:"Psicólogos y Terapeutas",
+    sub:"Boom post-pandemia · Alta recurrencia · Abandono = gran pérdida",
+    scores:{urgencia:7,pago:8,recurrencia:9,facilidad:7,escala:7},
+    dolores:["Pacientes que cancelan sin previo aviso","Sin recordatorio de sesión","Sin seguimiento entre sesiones","Alta tasa de abandono sin avisar"],
+    automatizaciones:[
+      {n:"Recordatorio de Sesión",d:"WhatsApp 48h y 2h antes con confirmación. Si cancela con <24h → recordatorio de política de cancelación."},
+      {n:"Onboarding Digital",d:"Nuevo paciente → formulario de anamnesis, consentimiento, bienvenida y primera sesión agendada."},
+      {n:"Check-in Semanal",d:"Entre sesiones: WhatsApp con pregunta de seguimiento. Genera engagement y reduce abandono."},
+      {n:"Reactivación de Ex-Pacientes",d:"Paciente sin sesión en 60 días → mensaje empático preguntando si necesita retomar."}
+    ],
+    herramientas:["Make","WhatsApp Business API","Typeform","OpenAI","Calendly","Google Drive"],
+    packs:{
+      basic:{name:"Pack Psico Starter",items:["Recordatorio sesión automático","Onboarding digital básico","Lista de espera"],setup:"€700",mensual:"€170",roi:"Reducir no-shows 60%"},
+      pro:{name:"Pack Psico Pro",items:["Todo lo del Starter","Check-in semanal entre sesiones","Reactivación ex-pacientes","CRM básico de casos"],setup:"€1.800",mensual:"€320",roi:"€1.500–2.500/mes extra"},
+      premium:{name:"Pack Psico Full IA",items:["Todo lo del Pro","Agente de voz IA para consultas","Documentación digital","Dashboard de seguimiento"],setup:"€3.200",mensual:"€520",roi:"€3.000–5.000/mes extra"}
+    },
+    oferta:"Reducimos los no-shows y el abandono para que puedas centrar tu energía en tus pacientes, no en perseguirlos.",
+    roi:{dinero:"€1.500–3.000/mes",tiempo:"5–8h/mes",resultado:"8–12 sesiones extra"},
+    prospeccion:"Colegios de Psicólogos por CCAA. Google 'psicólogo clínico [ciudad]'. LinkedIn psicólogos. Doctoralia.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\nUna pregunta que me hacen mucho los psicólogos con los que hablo: ¿cuántos pacientes os cancelan sin avisar o simplemente desaparecen después de 2–3 sesiones?\n\nLo pregunto porque es el problema económico más invisible de las consultas. Cada paciente que se va son €200–400 al mes menos.",note:"Con psicólogos el tono tiene que ser empático y reflexivo.",timing:"Día 1"},
+      g2:{body:"Gracias por compartirlo.\n\nTe cuento: me estoy especializando en automatización para consultas de psicología y quiero 3 terapeutas reales como casos de éxito.\n\nA esas 3 plazas:\n→ Instalación gratis (valor €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema manda recordatorio antes de cada sesión, hace check-in semanal entre sesiones y detecta pacientes que llevan días sin responder\n\nAdemás incluyo sistema de reseñas: de forma respetuosa, pacientes satisfechos reciben el link de Google en el momento adecuado.\n\nTodo de forma respetuosa y sin parecer comercial.\n\n¿Hablamos 15 minutos?",note:"'De forma respetuosa' es clave para este perfil. Les preocupa la ética del seguimiento.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], entiendo que las sesiones no dejan mucho tiempo para el resto.\n\nSolo dejo dicho que tengo 3 plazas de lanzamiento para consultas de psicología — instalación gratis + 3 meses a €200.\n\nSi en algún momento te viene bien, aquí estoy.\n\nBuen descanso 🧠",note:"Tono muy suave. Este perfil no responde bien a la urgencia.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"Tu experiencia en la consulta nos ayuda a mejorar",
+      emailBody:"Hola [Nombre],\n\nGracias por compartir tu proceso con nosotros. Es un honor acompañarte.\n\nSi te sientes cómodo/a, te agradecería mucho que dejaras una valoración en Google. No hace falta que des detalles personales, solo tu experiencia general.",
+      emailFirma:"[Nombre del psicólogo/a]\n[Centro] · [Web]",
+      emailNote:"'Si te sientes cómodo/a' es clave. Sin presión.",
+      waBody:"Hola [Nombre],\n\nEspero que estés bien. Si en algún momento tienes un rato y te apetece, me ayudaría mucho que dejaras una opinión en Google:\n\n👉 [LINK GOOGLE]\n\nSin ninguna prisa y sin compromiso. Que estés bien 🙏",
+      waNote:"Cero presión. Este mensaje puede no mandarse si la relación es muy inicial.",
+      reminderBody:"Hola [Nombre], espero que todo vaya bien.\n\nTe paso de nuevo el link por si te apetece en algún momento:\n\n👉 [LINK GOOGLE]\n\n¡Sin ninguna prisa!",
+      reminderNote:"Muy suave. Si no respondió al primer mensaje, respetad ese límite."
+    }
+  },
+  {
+    id:16,icon:"🏗️",name:"Empresas de Reformas",
+    sub:"Presupuestos sin seguimiento = dinero tirado · Ticket alto",
+    scores:{urgencia:7,pago:7,recurrencia:6,facilidad:7,escala:7},
+    dolores:["Presupuestos enviados sin seguimiento","Leads de portales sin respuesta rápida","Sin proceso de cierre sistematizado","Sin sistema de referidos"],
+    automatizaciones:[
+      {n:"Seguimiento Post-Presupuesto",d:"Presupuesto enviado → secuencia de WhatsApp en días 2, 5, 10, 20 con respuestas a objeciones y oferta final."},
+      {n:"Bot de Captación Web",d:"Formulario inteligente: tipo de reforma, m², presupuesto estimado. Cualifica antes de contactar."},
+      {n:"Solicitud de Reseñas",d:"Obra finalizada → WhatsApp automático con enlace a Google Maps."},
+      {n:"Sistema de Referidos",d:"Clientes satisfechos reciben mensaje con incentivo por referir amigos o familiares."}
+    ],
+    herramientas:["Make","WhatsApp Business API","OpenAI","Google Business API","Typeform","Pipedrive"],
+    packs:{
+      basic:{name:"Pack Reformas Starter",items:["Seguimiento post-presupuesto (3 mensajes)","Solicitud de reseña post-obra","Bot básico captación web"],setup:"€700",mensual:"€160",roi:"2–3 proyectos extra/mes"},
+      pro:{name:"Pack Reformas Pro",items:["Todo lo del Starter","Seguimiento post-presupuesto completo (20 días)","Sistema de referidos","Actualización estado de obra","CRM de proyectos"],setup:"€1.800",mensual:"€320",roi:"€3.000–8.000/mes extra"},
+      premium:{name:"Pack Reformas Full IA",items:["Todo lo del Pro","Agente de voz IA para llamadas","Integración con Habitissimo/Houzz","Generación de presupuestos con IA","Dashboard en tiempo real"],setup:"€3.500",mensual:"€550",roi:"€8.000–15.000/mes extra"}
+    },
+    oferta:"Convertimos vuestros presupuestos enviados en obras firmadas. Con seguimiento automático de 20 días, la tasa de cierre pasa del 20% al 40–50%.",
+    roi:{dinero:"€3.000–10.000/mes",tiempo:"10–15h/mes",resultado:"3–5 obras extra"},
+    prospeccion:"Habitissimo/Houzz: empresas con muchas reseñas pero sin web de captación. Google 'empresa reformas [ciudad]'.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Cuántos presupuestos mandáis a la semana y cuántos cerráis?\n\nLo pregunto porque la mayoría de empresas de reformas solo cierran el 20–25%. El resto se pierden, casi siempre no porque fueran más caros, sino porque la competencia les hizo seguimiento y ellos no.",note:"La pregunta del ratio de cierre les incomoda porque saben que es bajo.",timing:"Día 1"},
+      g2:{body:"Gracias por contestar.\n\nTe explico: me estoy especializando en automatización para empresas de reformas y quiero 3 empresas piloto.\n\nA esas 3 plazas:\n→ Instalación gratis (valor €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema hace seguimiento a cada presupuesto enviado durante 20 días: mensajes en los días 2, 5, 10 y 20\n\nAdemás incluyo sistema de reseñas: obra finalizada → el cliente recibe el link de Google automáticamente.\n\nEn 3 meses veis cuántos presupuestos más habéis cerrado.\n\n¿Hablamos?",note:"Los días exactos (2,5,10,20) dan credibilidad. Es un sistema concreto.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], entiendo que en la obra el tiempo vuela.\n\nSolo dejo dicho: 3 plazas de lanzamiento para empresas de reformas — instalación gratis + 3 meses a €200.\n\nSi os interesa, aquí estoy.\n\nQue vayan bien los proyectos 🏗️",note:"Cierre limpio.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo quedó todo con la reforma? Cuéntanoslo en Google",
+      emailBody:"Hola [Nombre],\n\nGracias por confiar en nosotros para vuestra reforma. Esperamos que el resultado haya superado vuestras expectativas.\n\nSi estáis contentos con el trabajo, nos haría mucho bien que lo compartierais en Google.",
+      emailFirma:"[Nombre de la empresa] · [Teléfono] · [Web]",
+      emailNote:"Enviar con foto del antes/después si la tienes. Aumenta mucho el engagement.",
+      waBody:"Hola [Nombre] 🏗️\n\n¿Cómo estáis disfrutando la reforma? Esperamos que todo haya quedado perfecto.\n\nSi estáis contentos, ¿nos dejáis una reseña en Google? Nos ayuda mucho:\n\n👉 [LINK GOOGLE]\n\n¡Gracias por confiar en nosotros!",
+      waNote:"Preguntar cómo disfrutan la reforma detecta posibles incidencias.",
+      reminderBody:"Hola [Nombre]! ¿Todo perfecto con la reforma?\n\nTe paso el link de Google por si tienes un momento:\n\n👉 [LINK GOOGLE]\n\n¡Sin prisa y gracias!",
+      reminderNote:"Corto y sin presión."
+    }
+  },
+  {
+    id:17,icon:"🧘",name:"Spas y Bienestar",
+    sub:"Alta experiencia · Upsell natural · Clientela premium",
+    scores:{urgencia:6,pago:7,recurrencia:8,facilidad:8,escala:7},
+    dolores:["Reservas manuales por teléfono o WhatsApp","Sin upsell de servicios complementarios","Sin programa de membresía automatizado","Sin seguimiento post-visita"],
+    automatizaciones:[
+      {n:"Bot de Reservas Premium",d:"Experiencia de reserva fluida por WhatsApp: tipo de tratamiento, terapeuta preferido, hora. Sin intervención."},
+      {n:"Upsell Pre-Visita",d:"24h antes de la cita: WhatsApp con oferta de upgrade o tratamiento complementario."},
+      {n:"Programa de Membresía",d:"Clientes frecuentes reciben oferta de bono mensual con descuento. Renovación automática."},
+      {n:"Seguimiento Post-Visita",d:"24h después: ¿cómo te has sentido? + próxima cita recomendada + oferta de producto complementario."}
+    ],
+    herramientas:["Make","WhatsApp Business API","OpenAI","Acuity Scheduling","Stripe","Mailchimp"],
+    packs:{
+      basic:{name:"Pack Spa Starter",items:["Bot reservas WhatsApp","Recordatorio 24h antes","Solicitud reseña post-visita"],setup:"€800",mensual:"€180",roi:"€600–1.200/mes extra"},
+      pro:{name:"Pack Spa Pro",items:["Todo Starter","Upsell pre-visita","Seguimiento post-visita","Programa de bonos automatizado"],setup:"€2.000",mensual:"€350",roi:"€2.000–4.000/mes extra"},
+      premium:{name:"Pack Spa Full IA",items:["Todo Pro","Programa de membresía","CRM clientes premium","Campaña captación zona","Integración TPV"],setup:"€3.800",mensual:"€580",roi:"€4.000–7.000/mes extra"}
+    },
+    oferta:"Hacemos que cada cliente de vuestro spa gaste más en cada visita y vuelva más a menudo — con upsell automático antes de la cita y seguimiento después.",
+    roi:{dinero:"€2.000–5.000/mes",tiempo:"8–10h/mes",resultado:"+30% ticket medio"},
+    prospeccion:"Google Maps 'spa [ciudad]'. Instagram spas de lujo locales. TripAdvisor.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Hacéis algo especial para que los clientes que vienen una vez vuelvan?\n\nLo pregunto porque en spas y centros de bienestar el mayor problema no es captar clientes nuevos, es que los que vienen una vez no repiten. Y casi siempre es porque nadie les recuerda que existen.",note:"La pregunta suave sobre retención conecta con propietarios de spas.",timing:"Día 1"},
+      g2:{body:"Gracias por la respuesta.\n\nTe cuento: me estoy especializando en automatización para spas y quiero 3 centros piloto.\n\nA esas 3 plazas:\n→ Instalación gratis (precio normal €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema manda automáticamente una oferta de tratamiento complementario 24h antes de cada cita y hace seguimiento post-visita\n\nAdemás incluyo sistema de reseñas: visita completada → el cliente recibe el link de Google automáticamente.\n\n¿Os lo cuento en 15 minutos?",note:"El upsell pre-cita (24h antes) es el que más les llama la atención.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre] 🧘\n\nEntiendo que en el centro siempre estáis con las manos llenas.\n\nSolo dejo dicho: 3 plazas de lanzamiento para spas — instalación gratis + 3 meses a €200.\n\nSi os interesa, aquí estoy.",note:"Cierre sin presión.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo te has sentido tras el tratamiento?",
+      emailBody:"Hola [Nombre],\n\nFue un placer tenerte hoy en [Nombre del spa]. Esperamos que hayas salido completamente renovado/a.\n\nSi la experiencia te ha gustado, nos encantaría que la compartieras en Google.",
+      emailFirma:"El equipo de [Nombre del spa]\n[Dirección] · [Web]",
+      emailNote:"Para spas el tono debe evocar bienestar y calma.",
+      waBody:"Hola [Nombre] 🧘\n\n¿Cómo te encuentras tras el tratamiento? Esperamos que hayas salido renovado/a.\n\nSi te ha gustado la experiencia, ¿nos dejarías una reseña en Google?\n\n👉 [LINK GOOGLE]\n\n¡Cuídate mucho!",
+      waNote:"El tono de cuidado y bienestar conecta con los clientes de spa.",
+      reminderBody:"Hola [Nombre] 🌿\n\nTe mando el link de Google por si tienes un momento tranquilo esta semana:\n\n👉 [LINK GOOGLE]\n\n¡Sin prisa y que estés bien!",
+      reminderNote:"El 'momento tranquilo' encaja con la filosofía del sector."
+    }
+  },
+  {
+    id:18,icon:"🧹",name:"Empresas de Limpieza",
+    sub:"Alta recurrencia · Muy fácil de vender · Desdigitalizado",
+    scores:{urgencia:6,pago:6,recurrencia:9,facilidad:9,escala:8},
+    dolores:["Presupuestos sin seguimiento","Sin reservas online","Sin recordatorio de servicio periódico","Alta rotación de clientes sin fidelización"],
+    automatizaciones:[
+      {n:"Bot de Presupuesto y Reserva",d:"Cliente escribe en WhatsApp → bot pregunta m², tipo de limpieza, frecuencia → genera presupuesto y agenda."},
+      {n:"Recordatorio de Servicio Periódico",d:"Servicio mensual/quincenal → WhatsApp automático 48h antes para confirmar acceso y horario."},
+      {n:"Solicitud de Reseña",d:"Servicio completado → WhatsApp con enlace de reseña Google."},
+      {n:"Sistema de Referidos",d:"Cliente satisfecho recibe mensaje con incentivo: 'Recomienda y obtén descuento en tu próxima limpieza'."}
+    ],
+    herramientas:["Make","WhatsApp Business API","Google Sheets","Calendly","Google Business API"],
+    packs:{
+      basic:{name:"Pack Limpieza Starter",items:["Bot presupuesto WhatsApp","Recordatorio servicio periódico","Solicitud reseña"],setup:"€500",mensual:"€130",roi:"€800–1.500/mes extra"},
+      pro:{name:"Pack Limpieza Pro",items:["Todo Starter","Sistema referidos","Seguimiento post-servicio","CRM clientes básico"],setup:"€1.200",mensual:"€230",roi:"€1.500–2.500/mes extra"},
+      premium:{name:"Pack Limpieza Full",items:["Todo Pro","Agente voz IA llamadas","CRM completo","Campañas reactivación","Upsell servicios adicionales"],setup:"€2.500",mensual:"€380",roi:"€3.000–5.000/mes extra"}
+    },
+    oferta:"Automatizamos la captación, gestión y fidelización de clientes para que vuestra empresa de limpieza crezca sin depender de llamadas manuales.",
+    roi:{dinero:"€1.000–2.500/mes",tiempo:"5–8h/sem",resultado:"15–25 contratos extra"},
+    prospeccion:"Google Maps 'empresa limpieza [ciudad]'. Habitissimo. Grupos Facebook propietarios de piso.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Cómo gestionáis los presupuestos y las reservas ahora mismo? ¿Todo por WhatsApp o llamadas?\n\nLo pregunto porque la mayoría de empresas de limpieza pasan horas a la semana en esto. Tiempo que podría ir a hacer más servicios.",note:"Pregunta muy sencilla. El dolor es obvio para ellos.",timing:"Día 1"},
+      g2:{body:"Gracias por contestar.\n\nTe cuento: me estoy especializando en automatización para empresas de limpieza y quiero 3 empresas reales.\n\nA esas 3 plazas:\n→ Instalación gratis (normalmente €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema gestiona presupuestos y reservas por WhatsApp automáticamente y manda recordatorios del servicio\n\nAdemás incluyo sistema de reseñas: después de cada servicio el cliente recibe el link de Google automáticamente. En 30 días veis el rating subir y llegarán nuevos clientes.\n\n¿Os lo enseño en 15 minutos?",note:"Para este perfil el ahorro de tiempo es igual de importante que el dinero.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], entiendo que con el trabajo del día a día no hay tiempo para nada más.\n\nSolo dejo dicho: 3 plazas de lanzamiento para empresas de limpieza — instalación gratis + 3 meses a €200.\n\nSi os interesa, aquí estoy.\n\nQue vaya bien el trabajo 🧹",note:"Muy breve. Este perfil valora la claridad.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo quedó todo? Cuéntanoslo en Google",
+      emailBody:"Hola [Nombre],\n\nGracias por confiar en [Nombre de la empresa] para la limpieza.\n\nSi el servicio os ha gustado, nos ayudaría mucho que dejarais una opinión en Google. Nos ayuda a llegar a más personas de la zona.",
+      emailFirma:"[Nombre de la empresa] · [Teléfono] · [Zona de servicio]",
+      emailNote:"Corto y directo. Este perfil de cliente no lee emails largos.",
+      waBody:"Hola [Nombre]! 🧹\n\n¿Quedó todo a vuestro gusto? Esperamos que sí.\n\nSi el servicio os ha gustado, ¿nos dejáis una reseña en Google?\n\n👉 [LINK GOOGLE]\n\n¡Gracias y hasta la próxima!",
+      waNote:"Preguntar si quedó todo bien detecta incidencias antes de la reseña pública.",
+      reminderBody:"Hola [Nombre]! Te mando el link de Google por si tienes un momento:\n\n👉 [LINK GOOGLE]\n\n¡Sin prisa y gracias!",
+      reminderNote:"Ultra corto. Este perfil valora la brevedad."
+    }
+  },
+  {
+    id:19,icon:"🎯",name:"Coaches y Consultores",
+    sub:"Sector online · Alta escalabilidad · Proceso de venta largo",
+    scores:{urgencia:6,pago:8,recurrencia:8,facilidad:7,escala:9},
+    dolores:["Proceso de venta largo con muchos puntos de abandono","Sin seguimiento a leads de webinars","Sin nurturing de larga duración","Dependen de su tiempo personal para vender"],
+    automatizaciones:[
+      {n:"Embudo de Venta Automatizado",d:"Lead magnet → nurturing por email 30 días → oferta → llamada estratégica. Sin intervención hasta la llamada."},
+      {n:"Seguimiento Post-Webinar",d:"Asistente → secuencia de 5 días con valor + oferta. No asistente → secuencia de recuperación."},
+      {n:"Onboarding Digital",d:"Pago recibido → acceso a materiales, contratos, bienvenida y primera sesión agendada. Automático."},
+      {n:"Nurturing Largo Plazo",d:"Leads que no convierten en 30 días → nurturing de 6 meses con contenido semanal automatizado."}
+    ],
+    herramientas:["Go High Level","ActiveCampaign","Make","OpenAI","WhatsApp Business API","Calendly","Stripe"],
+    packs:{
+      basic:{name:"Pack Coach Starter",items:["Seguimiento post-webinar","Onboarding digital","Recordatorio de sesión"],setup:"€900",mensual:"€200",roi:"3–5 clientes extra/mes"},
+      pro:{name:"Pack Coach Pro",items:["Todo Starter","Embudo de venta automatizado","Nurturing 30 días","CRM con pipeline"],setup:"€2.500",mensual:"€450",roi:"€3.000–8.000/mes extra"},
+      premium:{name:"Pack Coach Full IA",items:["Todo Pro","Nurturing largo plazo 6 meses","Bot cualificación pre-llamada","Agente IA para FAQs","Integración con plataforma de cursos"],setup:"€4.500",mensual:"€750",roi:"€8.000–20.000/mes extra"}
+    },
+    oferta:"Construimos tu sistema de ventas automático para que cada lead que entra en tu mundo sea nutrido, cualificado y convertido — sin que tú tengas que estar encima de cada uno.",
+    roi:{dinero:"€3.000–10.000/mes",tiempo:"20–30h/mes",resultado:"5–10 clientes extra"},
+    prospeccion:"LinkedIn coaches y consultores. Instagram. Comunidades de coaching. Eventos de emprendimiento.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Cuántos leads de tus webinars o contenido de redes terminan comprando tu programa?\n\nLo pregunto porque la mayoría de coaches pierden el 60–70% de leads interesados simplemente por no tener seguimiento sistemático después del primer contacto.",note:"Este perfil entiende los conceptos de conversión. Puedes hablar más técnico.",timing:"Día 1"},
+      g2:{body:"Gracias por la respuesta.\n\nTe cuento: me estoy especializando en automatización para coaches y consultores y quiero 3 personas reales como casos de éxito.\n\nA esas 3 plazas:\n→ Instalación gratis (valor €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema crea el embudo de seguimiento: el lead recibe secuencia de 10 días con contenido de valor y llamada de cierre pre-agendada\n\nAdemás incluyo sistema de reseñas: clientes satisfechos reciben el link de Google automáticamente para que dejen su testimonio.\n\nTú solo apareces en la llamada cuando el lead ya está caliente.\n\n¿Hablamos?",note:"'Tú solo apareces cuando está caliente' es el gancho más poderoso para coaches.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], entiendo que estás a tope con los clientes.\n\nSolo dejo dicho: 3 plazas de lanzamiento para coaches — sistema de seguimiento y conversión, instalación gratis + 3 meses a €200.\n\nSi en algún momento te interesa, aquí estoy.\n\n¡Mucho éxito! 🎯",note:"Cierre simple.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo está yendo tu proceso? Tu opinión nos importa",
+      emailBody:"Hola [Nombre],\n\nGracias por confiar en [Nombre del coach/programa]. Ha sido un placer acompañarte.\n\nSi la experiencia hasta ahora ha sido positiva, te agradecería mucho que dejaras tu opinión en Google. Ayuda a otras personas a encontrar el apoyo que necesitan.",
+      emailFirma:"[Nombre del coach]\n[Web] · [Redes sociales]",
+      emailNote:"Para coaches pide la reseña después del primer resultado notable del cliente.",
+      waBody:"Hola [Nombre]! 🎯\n\n¿Cómo llevas el proceso? Esperamos que estés notando cambios.\n\nSi te está gustando el trabajo que hacemos juntos, ¿te animarías a dejar una reseña en Google?\n\n👉 [LINK GOOGLE]\n\n¡Gracias y sigue así!",
+      waNote:"Preguntar por el proceso antes del link conecta con el trabajo que están haciendo.",
+      reminderBody:"Hola [Nombre]! ¿Cómo van las cosas?\n\nTe mando el link de Google por si tienes un momento:\n\n👉 [LINK GOOGLE]\n\n¡Sin prisa y mucho ánimo!",
+      reminderNote:"Tono motivador. Encaja con el mundo del coaching."
+    }
+  },
+  {
+    id:20,icon:"🛡️",name:"Seguros y Corredurías",
+    sub:"Renovaciones = ingresos predecibles · Sector regulado",
+    scores:{urgencia:7,pago:8,recurrencia:9,facilidad:6,escala:7},
+    dolores:["Sin recordatorio proactivo de renovación","Leads sin respuesta rápida","Sin seguimiento a presupuestos","Sin upsell entre productos"],
+    automatizaciones:[
+      {n:"Recordatorio de Renovación Proactivo",d:"90, 60 y 30 días antes del vencimiento: WhatsApp personalizado con oferta de renovación."},
+      {n:"Cotización Automática",d:"Lead entra en web → formulario → cotización estimada en segundos → agente contacta a los cualificados."},
+      {n:"Upsell Entre Productos",d:"Cliente con seguro de coche → oferta automatizada de hogar, vida o salud según perfil."}
+    ],
+    herramientas:["Make","WhatsApp Business API","OpenAI","Go High Level","ActiveCampaign"],
+    packs:{
+      basic:{name:"Pack Seguros Starter",items:["Recordatorio renovación automático","Cotización básica web"],setup:"€900",mensual:"€200",roi:"+20% retención de pólizas"},
+      pro:{name:"Pack Seguros Pro",items:["Todo Starter","Upsell entre productos","Seguimiento leads web","CRM clientes"],setup:"€2.200",mensual:"€400",roi:"€2.000–4.000/mes extra"},
+      premium:{name:"Pack Seguros Full IA",items:["Todo Pro","Agente voz IA cotizaciones","Análisis de cartera con IA","Integración con plataforma de seguros"],setup:"€4.500",mensual:"€750",roi:"€6.000–10.000/mes extra"}
+    },
+    oferta:"Aseguramos que ninguna póliza de vuestra cartera se venza sin que el cliente reciba una oferta de renovación personalizada automáticamente.",
+    roi:{dinero:"€2.000–6.000/mes",tiempo:"15–20h/mes",resultado:"+20% renovaciones"},
+    prospeccion:"DGSFP registro de corredurías. Google 'correduría de seguros [ciudad]'. LinkedIn agentes de seguros.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Cuántas pólizas perdéis cada año simplemente porque el cliente no sabía que le vencía y renovó con otra compañía?\n\nLo pregunto porque en seguros el mayor problema no es captar, es retener. Y la mayoría de corredurías no tienen sistema proactivo de renovación.",note:"El dolor de la renovación perdida es universal en seguros.",timing:"Día 1"},
+      g2:{body:"Gracias por responder.\n\nTe cuento: me estoy especializando en automatización para corredurías y quiero 3 piloto.\n\nA esas 3 plazas:\n→ Instalación gratis (valor €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema avisa automáticamente al cliente 90, 60 y 30 días antes del vencimiento de cada póliza\n\nAdemás incluyo sistema de reseñas: clientes que renuevan satisfechos reciben el link de Google automáticamente.\n\nEn 3 meses veis cuántas renovaciones habéis salvado.\n\n¿Hablamos?",note:"Los tres toques (90,60,30 días) demuestran que es un sistema pensado.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], entiendo que la gestión de cartera no para.\n\nSolo dejo dicho: 3 plazas de lanzamiento para corredurías — instalación gratis + 3 meses a €200.\n\nSi os interesa, aquí estoy.\n\nBuena semana 🛡️",note:"Directo. El sector aprecia la concisión.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo fue el proceso de renovación/contratación?",
+      emailBody:"Hola [Nombre],\n\nGracias por confiar en [Nombre de la correduría] para vuestros seguros.\n\nSi el proceso ha sido fácil y satisfactorio, os agradecemos mucho que lo compartáis en Google.",
+      emailFirma:"[Nombre de la correduría] · [Teléfono] · [Web]",
+      emailNote:"Para seguros el tono tiene que ser formal pero cercano.",
+      waBody:"Hola [Nombre],\n\nEsperamos que el proceso de [renovación/contratación] haya sido sencillo. Si fue así, ¿nos dejarías tu opinión en Google?\n\n👉 [LINK GOOGLE]\n\n¡Gracias de antemano!",
+      waNote:"Tono formal. El sector de seguros lo requiere.",
+      reminderBody:"Hola [Nombre], te mando el link de Google por si tienes un momento:\n\n👉 [LINK GOOGLE]\n\n¡Gracias!",
+      reminderNote:"Ultra corto. El sector valora la eficiencia."
+    }
+  },
+  {
+    id:21,icon:"📱",name:"Agencias de Marketing",
+    sub:"Reportes manuales = tiempo perdido · Entienden la tecnología",
+    scores:{urgencia:7,pago:8,recurrencia:8,facilidad:7,escala:7},
+    dolores:["Reportes mensuales manuales (3–4h por cliente)","Sin onboarding digital de clientes","Sin aprobación de contenido sistematizada","Sin dashboard unificado de KPIs"],
+    automatizaciones:[
+      {n:"Generación Automática de Reportes",d:"Meta Ads + Google Ads + GA4 + Instagram → reporte PDF generado automáticamente el día 1 de cada mes."},
+      {n:"Onboarding de Cliente Digital",d:"Contrato firmado → formulario → acceso a herramientas → reunión inicial agendada. Sin emails manuales."},
+      {n:"Sistema de Aprobación de Contenido",d:"Contenido creado → cliente aprueba en WhatsApp → respuesta registrada → publicación automática."}
+    ],
+    herramientas:["Make","n8n","OpenAI","Google Looker Studio","Slack","Notion","Meta API"],
+    packs:{
+      basic:{name:"Pack Agencia Starter",items:["Reportes automáticos (hasta 3 clientes)","Onboarding digital básico"],setup:"€1.200",mensual:"€280",roi:"Ahorrar 20h/mes"},
+      pro:{name:"Pack Agencia Pro",items:["Todo Starter (hasta 10 clientes)","Sistema aprobación contenido","Dashboard KPIs unificado","CRM de cuentas"],setup:"€3.000",mensual:"€550",roi:"Ahorrar 50h/mes = €2.500"},
+      premium:{name:"Pack Agencia Full IA",items:["Todo Pro (ilimitado)","IA para análisis y recomendaciones","Automatización interna completa","White-label para revender"],setup:"€6.000",mensual:"€1.000",roi:"€5.000–10.000/mes liberados"}
+    },
+    oferta:"Automatizamos todos los procesos internos de vuestra agencia para que podáis atender más clientes con el mismo equipo.",
+    roi:{dinero:"€2.000–5.000/mes",tiempo:"40–60h/mes",resultado:"+30% capacidad"},
+    prospeccion:"LinkedIn agencias de marketing. Grupos de agencias en Facebook. Eventos de marketing digital.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Cuánto tarda vuestro equipo en hacer el informe mensual de cada cliente?\n\nLo pregunto porque en la mayoría de agencias son 3–4 horas por cliente. Para una agencia con 10 clientes son 30–40h al mes en algo que una máquina puede hacer en 10 minutos.",note:"Este perfil entiende la automatización. Solo ataca el dolor más concreto.",timing:"Día 1"},
+      g2:{body:"Gracias por la respuesta.\n\nTe cuento: me estoy especializando en automatización de procesos internos para agencias y quiero 3 como casos de éxito.\n\nA esas 3 plazas:\n→ Instalación gratis (precio normal €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema conecta Meta Ads, Google Ads e Instagram de cada cliente y genera el informe automáticamente el día 1 — con el branding de vuestra agencia\n\nAdemás incluyo sistema de reseñas: clientes satisfechos reciben automáticamente el link de Google.\n\n¿Hablamos 15 minutos?",note:"'Con el branding de vuestra agencia' es importante. Les preocupa que parezca automatizado a sus clientes.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], entiendo que en una agencia siempre hay algo urgente.\n\nSolo dejo dicho: 3 plazas de lanzamiento — informes automáticos de clientes, instalación gratis + 3 meses a €200.\n\nSi os interesa, aquí estoy.\n\nQue vayan bien las campañas 📱",note:"Con agencias puedes ser más directo.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo valoráis el servicio? Cuéntanoslo en Google",
+      emailBody:"Hola [Nombre],\n\nGracias por confiar en [Nombre de la agencia] para vuestra estrategia digital.\n\nSi estáis satisfechos con los resultados y el servicio, os agradecemos mucho que lo compartáis en Google.",
+      emailFirma:"[Nombre de la agencia] · [Web] · [LinkedIn]",
+      emailNote:"Para agencias pide la reseña cuando compartes los primeros resultados positivos.",
+      waBody:"Hola [Nombre]! 📱\n\n¿Cómo estáis viendo los resultados de las campañas? Esperamos que todo vaya genial.\n\nSi estáis contentos con el servicio, ¿nos dejarías una reseña en Google?\n\n👉 [LINK GOOGLE]\n\n¡Gracias!",
+      waNote:"Conecta la petición con los resultados que están viendo.",
+      reminderBody:"Hola [Nombre]! Te mando el link de Google por si tienes un momento:\n\n👉 [LINK GOOGLE]\n\n¡Gracias!",
+      reminderNote:"Corto. Los responsables de marketing son muy ocupados."
+    }
+  },
+  {
+    id:22,icon:"🚗",name:"Concesionarios",
+    sub:"Ticket muy alto · Leads desatendidos · Proceso de venta largo",
+    scores:{urgencia:7,pago:9,recurrencia:6,facilidad:6,escala:7},
+    dolores:["Leads de web sin respuesta rápida","Sin seguimiento post-test drive","Sin retención post-venta","Proceso de documentación manual"],
+    automatizaciones:[
+      {n:"Respuesta Inmediata a Leads",d:"Lead de web → respuesta en 60 segundos cualificando presupuesto, modelo y urgencia."},
+      {n:"Secuencia Post-Test Drive",d:"Test drive → secuencia de 7 días: ficha técnica, comparativas, financiación, oferta final."},
+      {n:"Retención Post-Venta",d:"Venta cerrada → recordatorio de revisión a los 12 meses + oferta de renovación a los 36–48 meses."}
+    ],
+    herramientas:["Go High Level","Make","OpenAI","WhatsApp Business API","Salesforce","Calendly"],
+    packs:{
+      basic:{name:"Pack Concesionario Starter",items:["Respuesta automática leads web","Recordatorio test drive","Seguimiento básico post-visita"],setup:"€1.500",mensual:"€320",roi:"2–3 ventas extra/mes"},
+      pro:{name:"Pack Concesionario Pro",items:["Todo Starter","Secuencia post-test drive completa","Retención y renovación post-venta","CRM de leads y clientes"],setup:"€3.500",mensual:"€620",roi:"€5.000–15.000/mes extra"},
+      premium:{name:"Pack Concesionario Full IA",items:["Todo Pro","Agente de voz IA leads entrantes","Campaña flota para empresas","Integración con DMS"],setup:"€6.500",mensual:"€1.100",roi:"€15.000–30.000/mes extra"}
+    },
+    oferta:"Respondemos a cada lead en menos de 60 segundos y hacemos el seguimiento hasta que el cliente esté listo para firmar.",
+    roi:{dinero:"€5.000–20.000/mes",tiempo:"20–30h/mes",resultado:"3–6 ventas extra"},
+    prospeccion:"Google concesionarios. LinkedIn directores de ventas. Grupos sectoriales de automoción.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Qué porcentaje de los leads que os llegan por la web acaban comprando?\n\nLo pregunto porque la media del sector está en el 4–6%. Y la principal razón no es el precio: es que la mayoría de concesionarios no responden en menos de 30 minutos y el lead ya ha elegido a la competencia.",note:"El dato del 4–6% es real y conocido en el sector.",timing:"Día 1"},
+      g2:{body:"Gracias por contestar.\n\nTe cuento: me estoy especializando en automatización para concesionarios y quiero 3 piloto.\n\nA esas 3 plazas:\n→ Instalación gratis (valor €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema responde a cada lead en menos de 60 segundos, lo cualifica y hace seguimiento de 7 días\n\nAdemás incluyo sistema de reseñas: clientes que compran reciben el link de Google automáticamente.\n\nVuestros comerciales solo hablan con quien ya está listo.\n\n¿Hablamos?",note:"El 60 segundos es el diferencial clave en automoción.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], sé que en un concesionario el ritmo no para.\n\nSolo dejo dicho: 3 plazas de lanzamiento — respuesta automática a leads, instalación gratis + 3 meses a €200.\n\nSi os interesa, aquí estoy.\n\nQue vayan bien las ventas 🚗",note:"Cierre directo.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo estáis disfrutando el vehículo?",
+      emailBody:"Hola [Nombre],\n\nHa pasado una semana desde que recogisteis vuestro [modelo]. Esperamos que estéis encantados con él.\n\nSi el proceso de compra fue satisfactorio, nos haría mucho bien que lo compartierais en Google.",
+      emailFirma:"[Nombre del asesor]\n[Concesionario] · [Teléfono] · [Web]",
+      emailNote:"El email del concesionario va del asesor personal, no de la marca. Más conversiones.",
+      waBody:"Hola [Nombre]! 🚗\n\n¿Cómo va el [modelo]? Esperamos que estéis encantados.\n\nSi el proceso de compra os gustó, ¿nos dejarías una reseña en Google?\n\n👉 [LINK GOOGLE]\n\n¡Que lo disfrutéis mucho!",
+      waNote:"Preguntar por el coche específico personaliza el mensaje.",
+      reminderBody:"Hola [Nombre]! ¿Todo bien con el coche?\n\nTe mando el link de Google por si tienes un momento:\n\n👉 [LINK GOOGLE]\n\n¡Gracias!",
+      reminderNote:"Corto y directo."
+    }
+  },
+  {
+    id:23,icon:"👓",name:"Ópticas Independientes",
+    sub:"Revisión anual predecible · Sin competencia en automatización",
+    scores:{urgencia:6,pago:7,recurrencia:8,facilidad:8,escala:7},
+    dolores:["Sin recordatorio de revisión anual","Sin seguimiento a clientes inactivos 2+ años","Sin upsell de gafas de sol o productos","Pérdida de clientes a grandes cadenas"],
+    automatizaciones:[
+      {n:"Recordatorio de Revisión Anual",d:"Un año después de la última visita: WhatsApp con el nombre del cliente y tipo de lentes."},
+      {n:"Campaña Estacional de Upsell",d:"Primavera/verano: campaña de gafas de sol. Otoño: gafas de ordenador. Automática."},
+      {n:"Reactivación de Inactivos",d:"Clientes sin visita en 2+ años → oferta especial de revisión gratuita."}
+    ],
+    herramientas:["Make","WhatsApp Business API","OpenAI","Mailchimp","Google Sheets","Airtable"],
+    packs:{
+      basic:{name:"Pack Óptica Starter",items:["Recordatorio revisión anual","Solicitud reseña post-visita"],setup:"€600",mensual:"€150",roi:"25–30 revisiones extra/mes"},
+      pro:{name:"Pack Óptica Pro",items:["Todo Starter","Campaña estacional upsell","Reactivación inactivos","Bot reserva online"],setup:"€1.500",mensual:"€280",roi:"€1.500–2.500/mes extra"},
+      premium:{name:"Pack Óptica Full",items:["Todo Pro","CRM de clientes y gafas","Agente IA para consultas","Test de visión digital captación"],setup:"€3.000",mensual:"€480",roi:"€3.000–5.000/mes extra"}
+    },
+    oferta:"Recuperamos las revisiones que vuestra óptica pierde cada año porque los clientes se olvidan de volver.",
+    roi:{dinero:"€1.500–3.000/mes",tiempo:"5–8h/mes",resultado:"25–40 revisiones extra"},
+    prospeccion:"Google Maps 'óptica [ciudad]'. Instagram ópticas. Asociaciones de ópticos (FEDAO).",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Tenéis sistema para recordar a los clientes cuándo les toca la revisión anual de vista?\n\nLo pregunto porque la mayoría de ópticas tienen esa información en la ficha pero no la usan. Y esos clientes se van a Multiópticas o GrandVision simplemente porque les llega un recordatorio antes que el tuyo.",note:"Mencionar las grandes cadenas activa el miedo competitivo real.",timing:"Día 1"},
+      g2:{body:"Gracias por responder.\n\nTe cuento: me estoy especializando en automatización para ópticas independientes y quiero 3 como casos de éxito.\n\nA esas 3 plazas:\n→ Instalación gratis (normalmente €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema manda recordatorios automáticos de revisión un año después de la última visita y hace campaña de gafas de sol en verano\n\nAdemás incluyo sistema de reseñas: después de cada visita el cliente recibe el link de Google automáticamente. Así competís con las grandes cadenas también en visibilidad online.\n\n¿Os lo enseño en 15 minutos?",note:"El ángulo 'competir con las grandes cadenas' resuena mucho con ópticas independientes.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], entiendo que en la óptica siempre hay clientes.\n\nSolo dejo dicho: 3 plazas de lanzamiento para ópticas independientes — instalación gratis + 3 meses a €200.\n\nSi os interesa, aquí estoy.\n\nBuena semana 👓",note:"Cierre limpio.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo estáis con las nuevas gafas? Cuéntanoslo en Google",
+      emailBody:"Hola [Nombre],\n\nGracias por confiar en [Nombre de la óptica] para vuestras gafas.\n\nSi estáis contentos con el resultado y el servicio, nos haría mucho bien que lo compartierais en Google.",
+      emailFirma:"[Nombre de la óptica] · [Dirección] · [Teléfono]",
+      emailNote:"Enviar 5–7 días después de la recogida, cuando ya han usado las gafas.",
+      waBody:"Hola [Nombre]! 👓\n\n¿Qué tal las nuevas gafas? Esperamos que estéis viendo genial.\n\nSi estáis contentos, ¿nos dejarías una reseña en Google?\n\n👉 [LINK GOOGLE]\n\n¡Gracias y que veáis muy bien!",
+      waNote:"El humor 'que veáis muy bien' conecta con el sector.",
+      reminderBody:"Hola [Nombre]! ¿Todo bien con las gafas?\n\nTe mando el link de Google por si tienes un momento:\n\n👉 [LINK GOOGLE]\n\n¡Gracias!",
+      reminderNote:"Corto y directo."
+    }
+  },
+  {
+    id:24,icon:"🧘",name:"Yoga y Pilates",
+    sub:"Alta recurrencia · Comunidad fiel · Churn silencioso",
+    scores:{urgencia:6,pago:6,recurrencia:9,facilidad:9,escala:7},
+    dolores:["Alumnos que se van sin avisar","Gestión de reservas manual por WhatsApp","Sin onboarding de nuevo alumno","Sin upsell de bonos o talleres"],
+    automatizaciones:[
+      {n:"Bot de Reservas de Clases",d:"Alumno escribe en WhatsApp → bot muestra horarios → reserva confirmada en 30 segundos."},
+      {n:"Sistema Anti-Churn",d:"Alumno sin asistir 10 días → WhatsApp automático con mensaje motivacional y oferta de recuperación."},
+      {n:"Onboarding Nuevo Alumno",d:"Primera clase reservada → bienvenida, normas del estudio, consejo para la primera clase."}
+    ],
+    herramientas:["Make","WhatsApp Business API","Google Sheets","Calendly","Mailchimp","Mindbody"],
+    packs:{
+      basic:{name:"Pack Yoga Starter",items:["Bot reservas clases","Recordatorio 2h antes","Bienvenida nuevo alumno"],setup:"€500",mensual:"€120",roi:"Reducir no-shows 60%"},
+      pro:{name:"Pack Yoga Pro",items:["Todo Starter","Sistema anti-churn","Reactivación ex-alumnos","Upsell bonos y talleres"],setup:"€1.200",mensual:"€230",roi:"€800–1.500/mes extra"},
+      premium:{name:"Pack Yoga Full",items:["Todo Pro","CRM de alumnos","Campañas estacionales","Programa referidos","Integración Mindbody"],setup:"€2.500",mensual:"€380",roi:"€2.000–3.500/mes extra"}
+    },
+    oferta:"Hacemos que ningún alumno se vaya de tu estudio sin que lo sepas — y cuando lo detectamos, actuamos automáticamente para traerlo de vuelta.",
+    roi:{dinero:"€600–1.500/mes",tiempo:"4–6h/mes",resultado:"10–15 alumnos retenidos"},
+    prospeccion:"Instagram estudios yoga. Google Maps. Grupos de bienestar en Facebook.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\n¿Cómo gestionáis las reservas de clase? ¿Todo por WhatsApp manual?\n\nLo pregunto porque es el sistema que usan la mayoría de estudios de yoga y pilates, y acaba siendo 1–2 horas al día gestionando mensajes que perfectamente podría hacer un sistema automático.",note:"Pregunta abierta y suave. Conecta con propietarios poco técnicos.",timing:"Día 1"},
+      g2:{body:"Muchas gracias por la respuesta.\n\nTe cuento: me estoy especializando en automatización para estudios de yoga y pilates y quiero 3 como casos de éxito.\n\nA esas 3 plazas:\n→ Instalación gratis (precio normal €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema gestiona las reservas por WhatsApp automáticamente y detecta alumnos que llevan 10 días sin venir\n\nAdemás incluyo sistema de reseñas: alumnos satisfechos reciben automáticamente el link de Google.\n\nVosotros solo dais las clases. El sistema hace el resto.\n\n¿Os lo enseño en 15 minutos?",note:"'Vosotros solo dais las clases' es perfecto para este perfil. No quieren tecnología compleja.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre] 🧘\n\nEntiendo que cuando estáis en las clases no hay tiempo para el móvil.\n\nSolo dejo dicho: 3 plazas de lanzamiento para estudios de yoga y pilates — instalación gratis + 3 meses a €200.\n\nSi os interesa, aquí estoy.\n\n¡Namaste!",note:"El 'Namaste' conecta con este sector. No lo uses en ningún otro nicho.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo te está yendo con las clases? Cuéntanoslo en Google",
+      emailBody:"Hola [Nombre],\n\nGracias por formar parte de [Nombre del estudio]. Nos encanta verte crecer.\n\nSi las clases te están gustando y te sientes bien con nuestra comunidad, nos haría mucha ilusión que lo compartieras en Google.",
+      emailFirma:"El equipo de [Nombre del estudio] 🧘\n[Web] · [Instagram]",
+      emailNote:"Para yoga/pilates el sentido de comunidad es clave. Menciónalo.",
+      waBody:"Hola [Nombre] 🧘\n\n¿Cómo te están yendo las clases? Esperamos que te estés sintiendo bien.\n\nSi te gusta el estudio y nuestra comunidad, ¿nos dejarías una reseña en Google?\n\n👉 [LINK GOOGLE]\n\n¡Namaste!",
+      waNote:"El tono de comunidad y bienestar conecta perfectamente con este sector.",
+      reminderBody:"Hola [Nombre] 🌿\n\nTe mando el link de Google por si tienes un momento de calma:\n\n👉 [LINK GOOGLE]\n\n¡Namaste y que estés bien!",
+      reminderNote:"'Momento de calma' encaja con la filosofía del sector."
+    }
+  },
+  {
+    id:25,icon:"🏥",name:"Centros Médicos Privados",
+    sub:"Sector regulado · Ticket alto · Pacientes recurrentes",
+    scores:{urgencia:8,pago:9,recurrencia:8,facilidad:7,escala:8},
+    dolores:["Listas de espera mal gestionadas","Sin seguimiento de resultados de pruebas","Sin recordatorio de cita de seguimiento","Sin captación digital activa"],
+    automatizaciones:[
+      {n:"Agente de Voz IA Triaje",d:"Primera llamada: el agente IA evalúa urgencia, especialidad y agenda cita con el médico correcto."},
+      {n:"Recordatorio de Seguimiento",d:"Analítica realizada → recordatorio automático para revisar resultados. Consulta → cita de seguimiento a los 30 días."},
+      {n:"Gestión de Lista de Espera",d:"Paciente en lista de espera → WhatsApp automático cuando hay hueco disponible."},
+      {n:"Campaña de Chequeos Preventivos",d:"Segmentación por edad e historial → invitación automática a chequeo preventivo anual."}
+    ],
+    herramientas:["Retell AI","Make","OpenAI","WhatsApp Business API","Calendly","DocuSign","Google Drive"],
+    packs:{
+      basic:{name:"Pack Médico Starter",items:["Recordatorio de cita y seguimiento","Bot gestión lista de espera","Documentación digital pre-cita"],setup:"€1.500",mensual:"€300",roi:"Lista de espera -40%"},
+      pro:{name:"Pack Médico Pro",items:["Todo Starter","Agente de voz IA triaje","Campaña chequeos preventivos","Seguimiento post-analítica","CRM básico"],setup:"€3.500",mensual:"€600",roi:"€4.000–8.000/mes extra"},
+      premium:{name:"Pack Médico Full IA",items:["Todo Pro","Integración con HIS","Automatización de autorizaciones","Segunda opinión screening IA","CRM completo + dashboard"],setup:"€7.000",mensual:"€1.200",roi:"€10.000–20.000/mes extra"}
+    },
+    oferta:"Hacemos que vuestro centro médico funcione como si tuvierais el doble de personal administrativo: citas, listas de espera, documentación y seguimiento, todo automático.",
+    roi:{dinero:"€5.000–15.000/mes",tiempo:"30–40h/mes",resultado:"+25% ocupación"},
+    prospeccion:"Directorios de clínicas privadas. Asociaciones médicas privadas (ASPE). Google 'centro médico privado [ciudad]'.",
+    msgs:{
+      g1:{body:"Hola [Nombre] 👋\n\nUna pregunta: cuando un paciente entra en vuestra lista de espera, ¿cuánto tarda en recibir confirmación de cita?\n\nLo pregunto porque en muchos centros médicos privados los pacientes esperan días sin saber si van a tener cita. Y en ese tiempo muchos buscan otro centro.",note:"El dolor de la lista de espera mal gestionada es real y cuantificable.",timing:"Día 1"},
+      g2:{body:"Gracias por la respuesta.\n\nTe cuento: me estoy especializando en automatización para centros médicos privados y quiero 3 centros piloto.\n\nA esas 3 plazas:\n→ Instalación gratis (precio normal €1.000)\n→ Solo €200/mes durante 3 meses\n→ El sistema gestiona la lista de espera automáticamente, manda recordatorios de cita y envía los formularios previos en digital\n\nAdemás incluyo sistema de reseñas: pacientes satisfechos reciben el link de Google automáticamente.\n\nEl equipo administrativo deja de hacer lo que puede hacer una máquina.\n\n¿Os cuento cómo funciona?",note:"'Liberar al equipo administrativo' es muy efectivo. Siempre están saturados.",timing:"Cuando responden"},
+      g3:{body:"Hola [Nombre], sé que en un centro médico el ritmo no para.\n\nSolo dejo dicho que tengo 3 plazas de lanzamiento para centros médicos — instalación gratis + 3 meses a €200.\n\nSi os interesa, aquí estoy.\n\nQue vaya bien la jornada 🏥",note:"Directo y sin presión.",timing:"48h sin respuesta"}
+    },
+    resenas:{
+      emailSubject:"¿Cómo fue vuestra experiencia en el centro?",
+      emailBody:"Hola [Nombre],\n\nGracias por confiar en [Nombre del centro] para vuestra salud.\n\nSi la atención recibida fue satisfactoria, os agradecemos mucho que lo compartáis en Google. Ayuda a otras personas a encontrar atención médica privada de confianza.",
+      emailFirma:"El equipo de [Nombre del centro]\n[Teléfono] · [Web]",
+      emailNote:"Para centros médicos el tono tiene que ser formal y centrado en la salud del paciente.",
+      waBody:"Hola [Nombre],\n\nEsperamos que todo haya ido bien. Si vuestra experiencia en el centro fue positiva, os agradecería mucho que dejaseis vuestra opinión en Google:\n\n👉 [LINK GOOGLE]\n\nGracias de antemano.",
+      waNote:"Tono formal. Sin emojis excesivos en centros médicos.",
+      reminderBody:"Hola [Nombre], espero que todo esté bien.\n\nTe mando el link de Google por si tienes un momento:\n\n👉 [LINK GOOGLE]\n\nGracias y que todo vaya bien.",
+      reminderNote:"Un solo recordatorio. Tono respetuoso."
+    }
+  }
+];
+
+// ---- RENDER ENGINE ----
+function scoreClass(v){return v>=8?'sp-g':v>=6?'sp-a':'sp-r'}
+function renderNav(list){
+  document.getElementById('nav-list').innerHTML=list.map(n=>`
+    <div class="nav-item" id="nav-${n.id}" onclick="scrollTo(${n.id})">
+      <span class="nav-dot"></span>${n.icon} ${n.name}
+    </div>`).join('');
+}
+function scrollTo(id){
+  document.getElementById(`sec-${id}`)?.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+  document.getElementById(`nav-${id}`)?.classList.add('active');
+}
+function filterNichos(q){
+  const filtered=DATA.filter(n=>n.name.toLowerCase().includes(q.toLowerCase())||n.sub.toLowerCase().includes(q.toLowerCase()));
+  renderNav(filtered);
+  DATA.forEach(n=>{
+    const el=document.getElementById(`sec-${n.id}`);
+    if(el)el.style.display=filtered.some(f=>f.id===n.id)?'block':'none';
+  });
+  document.getElementById('empty-state').style.display=filtered.length===0?'block':'none';
+}
+function showTab(nichoId,tab,btn){
+  ['prospeccion','resenas','packs','automations'].forEach(t=>{
+    const el=document.getElementById(`tab-${nichoId}-${t}`);
+    if(el)el.classList.remove('visible');
+  });
+  const target=document.getElementById(`tab-${nichoId}-${tab}`);
+  if(target)target.classList.add('visible');
+  btn.closest('.section-tabs').querySelectorAll('.stab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+function copyBlock(id){
+  const el=document.getElementById(id);
+  if(!el)return;
+  const text=el.innerText||el.textContent;
+  navigator.clipboard.writeText(text.trim()).then(()=>{
+    const btn=el.closest('.msg-block')?.querySelector('.copy-btn')||document.querySelector(`[onclick*="${id}"]`);
+    if(btn){btn.textContent='✓ Ok';btn.classList.add('ok');setTimeout(()=>{btn.textContent='Copiar';btn.classList.remove('ok');},2000);}
+    const toast=document.getElementById('toast');
+    toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2000);
+  });
+}
+
+function renderNichos(list){
+  document.getElementById('nichos-container').innerHTML=list.map(n=>`
+<div class="nicho-section" id="sec-${n.id}">
+  <div class="nicho-hdr">
+    <span class="nicho-num">#${String(n.id).padStart(2,'0')}</span>
+    <div>
+      <div class="nicho-title">${n.icon} ${n.name}</div>
+      <div class="nicho-sub">${n.sub}</div>
+      <div class="score-row">
+        ${Object.entries(n.scores).map(([k,v])=>`<span class="score-pill ${scoreClass(v)}">${k} ${v}/10</span>`).join('')}
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="section-tabs">
+    <button class="stab on" onclick="showTab(${n.id},'prospeccion',this)">Prospección</button>
+    <button class="stab" onclick="showTab(${n.id},'resenas',this)">Reseñas Google</button>
+    <button class="stab" onclick="showTab(${n.id},'packs',this)">Packs comerciales</button>
+    <button class="stab" onclick="showTab(${n.id},'automations',this)">Automatizaciones</button>
+  </div>
+
+  <!-- TAB: PROSPECCION -->
+  <div id="tab-${n.id}-prospeccion" class="tab-content visible">
+    <div class="oferta-block">
+      <div class="oferta-block-label">OFERTA IRRESISTIBLE</div>
+      <div class="oferta-block-text">"${n.oferta}"</div>
+    </div>
+    <div class="roi-row">
+      <div class="roi-item"><div class="roi-val">${n.roi.dinero}</div><div class="roi-lab">Extra al mes</div></div>
+      <div class="roi-item"><div class="roi-val">${n.roi.tiempo}</div><div class="roi-lab">Tiempo ahorrado</div></div>
+      <div class="roi-item"><div class="roi-val">${n.roi.resultado}</div><div class="roi-lab">Resultado directo</div></div>
+    </div>
+    <div class="prosp-block">${n.prospeccion}</div>
+
+    <!-- MENSAJE 1 -->
+    <div class="msg-block">
+      <div class="msg-hdr">
+        <span class="msg-badge mb-prosp">MENSAJE 1 · GANCHO</span>
+        <span class="msg-hdr-name">Apuntas al dolor · Sin vender nada</span>
+        <span class="msg-timing">${n.msgs.g1.timing}</span>
+        <button class="copy-btn" onclick="copyBlock('m1-${n.id}')">Copiar</button>
+      </div>
+      <div class="msg-body" id="m1-${n.id}">${n.msgs.g1.body}</div>
+      <div class="msg-note">${n.msgs.g1.note}</div>
+    </div>
+
+    <!-- MENSAJE 2 -->
+    <div class="msg-block">
+      <div class="msg-hdr">
+        <span class="msg-badge mb-prosp" style="background:rgba(170,255,0,.18)">MENSAJE 2 · LA OFERTA</span>
+        <span class="msg-hdr-name">Contexto + early adopter + reseñas</span>
+        <span class="msg-timing">${n.msgs.g2.timing}</span>
+        <button class="copy-btn" onclick="copyBlock('m2-${n.id}')">Copiar</button>
+      </div>
+      <div class="msg-body" id="m2-${n.id}">${n.msgs.g2.body}</div>
+      <div class="msg-note">${n.msgs.g2.note}</div>
+    </div>
+
+    <!-- MENSAJE 3 -->
+    <div class="msg-block">
+      <div class="msg-hdr">
+        <span class="msg-badge mb-prosp" style="background:rgba(170,255,0,.08);color:var(--muted)">MENSAJE 3 · CIERRE</span>
+        <span class="msg-hdr-name">Si no responden en 48h</span>
+        <span class="msg-timing">${n.msgs.g3.timing}</span>
+        <button class="copy-btn" onclick="copyBlock('m3-${n.id}')">Copiar</button>
+      </div>
+      <div class="msg-body" id="m3-${n.id}">${n.msgs.g3.body}</div>
+      <div class="msg-note">${n.msgs.g3.note}</div>
+    </div>
+  </div>
+
+  <!-- TAB: RESEÑAS -->
+  <div id="tab-${n.id}-resenas" class="tab-content">
+    <div class="block" style="margin-bottom:.75rem">
+      <div class="block-label">FLUJO: Servicio completado → 2–4h → Email + WhatsApp simultáneo → 48h → Recordatorio único</div>
+    </div>
+
+    <!-- EMAIL -->
+    <div class="msg-block">
+      <div class="msg-hdr">
+        <span class="msg-badge mb-email">EMAIL</span>
+        <span class="msg-hdr-name">Post-servicio · 2–4h tras completar</span>
+        <span class="msg-timing">Automático</span>
+        <button class="copy-btn" onclick="copyBlock('re-${n.id}')">Copiar</button>
+      </div>
+      <div style="padding:.75rem 1rem;border-bottom:1px solid var(--b1)">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:4px">Asunto: <span style="color:var(--text)">${n.resenas.emailSubject}</span></div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--muted)">Para: [Nombre del cliente] &lt;cliente@email.com&gt;</div>
+      </div>
+      <div class="msg-body" id="re-${n.id}">${n.resenas.emailBody}</div>
+      <div style="padding:.75rem 1rem;border-top:1px solid var(--b1);border-bottom:1px solid var(--b1)">
+        <span class="email-cta" style="display:inline-block;background:var(--accent);color:#000;font-weight:700;font-size:11px;padding:7px 18px;border-radius:6px">⭐ Dejar mi reseña en Google</span>
+      </div>
+      <div style="padding:.5rem 1rem;font-family:var(--mono);font-size:10px;color:var(--muted2)">${n.resenas.emailFirma}</div>
+      <div class="msg-note">${n.resenas.emailNote}</div>
+    </div>
+
+    <!-- WHATSAPP -->
+    <div class="msg-block">
+      <div class="msg-hdr">
+        <span class="msg-badge mb-wa">WHATSAPP</span>
+        <span class="msg-hdr-name">Post-servicio · Mismo momento que el email</span>
+        <span class="msg-timing">Simultáneo</span>
+        <button class="copy-btn" onclick="copyBlock('rw-${n.id}')">Copiar</button>
+      </div>
+      <div class="msg-body" id="rw-${n.id}">${n.resenas.waBody}</div>
+      <div class="msg-note">${n.resenas.waNote}</div>
+    </div>
+
+    <!-- RECORDATORIO -->
+    <div class="msg-block">
+      <div class="msg-hdr">
+        <span class="msg-badge mb-remind">RECORDATORIO</span>
+        <span class="msg-hdr-name">WhatsApp único si no actuó</span>
+        <span class="msg-timing">48h después</span>
+        <button class="copy-btn" onclick="copyBlock('rr-${n.id}')">Copiar</button>
+      </div>
+      <div class="msg-body" id="rr-${n.id}">${n.resenas.reminderBody}</div>
+      <div class="msg-note">${n.resenas.reminderNote}</div>
+    </div>
+  </div>
+
+  <!-- TAB: PACKS -->
+  <div id="tab-${n.id}-packs" class="tab-content">
+    <div class="three-col">
+      ${['basic','pro','premium'].map(t=>`
+      <div class="pack pack-${t==='basic'?'basic':t==='pro'?'pro':'premium'}">
+        <span class="pack-badge">${t==='basic'?'BÁSICO':t==='pro'?'PROFESIONAL':'PREMIUM FULL IA'}</span>
+        <div class="pack-name">${n.packs[t].name}</div>
+        <div class="pack-price">
+          <div class="setup">${n.packs[t].setup}</div>
+          <div class="monthly">+ ${n.packs[t].mensual}/mes · ROI: ${n.packs[t].roi}</div>
+        </div>
+        <ul class="pack-feats">${n.packs[t].items.map(i=>`<li>${i}</li>`).join('')}</ul>
+      </div>`).join('')}
+    </div>
+  </div>
+
+  <!-- TAB: AUTOMATIZACIONES -->
+  <div id="tab-${n.id}-automations" class="tab-content">
+    <div class="two-col">
+      <div>
+        <div class="block">
+          <div class="block-label">PUNTOS DE DOLOR</div>
+          <ul>${n.dolores.map(d=>`<li>${d}</li>`).join('')}</ul>
+        </div>
+      </div>
+      <div>
+        <div class="block">
+          <div class="block-label">HERRAMIENTAS</div>
+          <div class="tools-row">${n.herramientas.map(h=>`<span class="tool-tag">${h}</span>`).join('')}</div>
+        </div>
+      </div>
+    </div>
+    ${n.automatizaciones.map(a=>`
+    <div class="auto-item">
+      <div class="auto-name">→ ${a.n}</div>
+      <div class="auto-desc">${a.d}</div>
+    </div>`).join('')}
+  </div>
+
+  <hr class="div">
+</div>`).join('');
+}
+
+// INIT
+renderNav(DATA);
+renderNichos(DATA);
+
+// INTERSECTION OBSERVER
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const id=e.target.id.replace('sec-','');
+      document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+      document.getElementById(`nav-${id}`)?.classList.add('active');
+    }
+  });
+},{threshold:0.1,rootMargin:'-60px 0px -70% 0px'});
+setTimeout(()=>{DATA.forEach(n=>{const el=document.getElementById(`sec-${n.id}`);if(el)observer.observe(el);});},200);
+</script>
+</body>
+</html>
